@@ -1,0 +1,107 @@
+[
+{
+"id": "s_showroom",
+"cat": "vivo3d",
+"title": "Showroom 3D",
+"scene": true,
+"scale": 0.62
+},
+{
+"id": "s_retro",
+"cat": "vivo3d",
+"title": "Estrada Synthwave",
+"scene": true,
+"scale": 0.8
+},
+{
+"id": "s_buraco",
+"cat": "vivo3d",
+"title": "Buraco Negro",
+"scene": true,
+"scale": 0.62
+},
+{
+"id": "s_cidade",
+"cat": "vivo3d",
+"title": "Voo na Cidade Neon",
+"scene": true,
+"scale": 0.85
+},
+{
+"id": "s_sakura",
+"cat": "vivo3d",
+"title": "Lago das Cerejeiras",
+"scene": true,
+"scale": 0.8
+},
+{
+"id": "s_blocos",
+"cat": "vivo3d",
+"title": "Mundo de Blocos",
+"scene": true,
+"scale": 0.62
+},
+{
+"id": "s_tunel",
+"cat": "vivo3d",
+"title": "Túnel Hiperespaço",
+"scene": true,
+"scale": 0.9
+},
+{
+"id": "s_metal",
+"cat": "vivo3d",
+"title": "Metal Líquido",
+"scene": true,
+"scale": 0.8
+},
+{
+"id": "s_oceano",
+"cat": "vivo3d",
+"title": "Oceano ao Pôr do Sol",
+"scene": true,
+"scale": 0.75
+},
+{
+"id": "s_planeta",
+"cat": "vivo3d",
+"title": "Planeta dos Anéis",
+"scene": true,
+"scale": 0.85
+},
+{
+"id": "s_aurora",
+"cat": "vivo3d",
+"title": "Aurora Viva",
+"scene": true,
+"scale": 0.7
+},
+{
+"id": "s_galaxia",
+"cat": "vivo3d",
+"title": "Galáxia Espiral",
+"scene": true,
+"scale": 0.65
+},
+{
+"id": "s_fractal",
+"cat": "vivo3d",
+"title": "Labirinto Infinito",
+"scene": true,
+"scale": 0.62
+},
+{
+"id": "s_hex",
+"cat": "vivo3d",
+"title": "Colmeia de Metal",
+"scene": true,
+"scale": 0.68
+},
+{
+"id": "s_vidro",
+"cat": "vivo3d",
+"title": "Chuva na Janela",
+"scene": true,
+"scale": 0.85
+}
+]
