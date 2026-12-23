@@ -102,8 +102,8 @@ E={
 "filme_tempo":("speed bolt sparks shine","far",(.5,.6),(.5,.25)),
 "filme_codigo":("aura_green rain air","far",(.5,.6)),
 "filme_lua":("fireflies stars sky fog","sky",(.6,.75)),
-"filme_gladiador":("rays dust sky","sky",(.5,.8)),
+"filme_gladiador":("rays dust","far",(.8,.85)),
 "filme_faroeste":("dust rays sky fog","sky",(.5,.6)),
-"filme_navio":("stars water fog","water:.62",(.5,.6)),
-"filme_tubarao":("sea rays","all",(.5,.95)),
+"filme_navio":("stars water fog","water:.79",(.5,.55)),
+"filme_tubarao":("sea rays","all",(.45,.9)),
 }
