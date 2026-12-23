@@ -12,7 +12,7 @@ void main(){vec2 p=(FC*2.-uFull)/uFull.y;vec4 a=drops(p,1.25,.22,1.),b=drops(p+3
   float R=(.12+.26*h21(id+3.))*smoothstep(1.,.75,life)*smoothstep(0.,.05,life)*step(.52-.03*k,h21(id+k+13.));float m=smoothstep(R,R*.72,length(f))*step(.03,R);so=mix(so,f/max(R,.03)*.30,m);sm=max(sm,m);}
  float rim=max(a.w,b.w);vec2 big=a.xy*.9+b.xy*.6;vec2 of=big+so*(1.-rim);
  float clear=clamp(a.z+b.z+sm,0.,1.);float rn=0.;for(int i=0;i<3;i++){float k=float(i),n=26.-k*8.;vec2 u=p;u.x+=u.y*.16;float cx=u.x*n,co=floor(cx);float r=h11(co+k*9.);float y=u.y*(1.1-.2*k)+uTime*(3.+k)*(.8+.4*r)+r*31.;float h=h21(vec2(co,floor(y))+k);float fy=fract(y);rn+=smoothstep(.10,.0,abs(fract(cx)-.5-(h-.5)*.6))*smoothstep(0.,.05,fy)*smoothstep(.55,.05,fy)*step(h,.7);}
- vec3 fogged=city(p*.92)*1.15+vec3(.05,.055,.09);fogged+=(fogged*1.2+.05)*rn*.5;       // vidro embaçado, chuva caindo lá fora
+ vec3 fogged=city(p*.92)*1.15+vec3(.05,.055,.09);fogged+=(fogged*1.2+.05)*rn*.22;       // vidro embaçado, chuva caindo lá fora
  vec3 cl=city(p*.92-of*.85)*1.35+vec3(.02,.025,.04);                                  // a gota limpa o vidro e entorta a luz
  vec2 L=normalize(vec2(-.5,.85));float s0=dot(so,L)/.30*sm*(1.-rim),s1=dot(big,L);
  vec3 c=mix(fogged,cl,clear);

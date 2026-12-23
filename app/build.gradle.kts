@@ -18,8 +18,8 @@ android {
         applicationId = "com.fundovivo.app"
         minSdk = 26
         targetSdk = 35
-        versionCode = 3
-        versionName = "1.2"
+        versionCode = 4
+        versionName = "1.2.1"
     }
     signingConfigs {
         if (ks.containsKey("storeFile")) create("release") {

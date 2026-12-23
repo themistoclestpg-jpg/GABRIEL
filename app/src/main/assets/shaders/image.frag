@@ -27,12 +27,12 @@ float streak(vec2 q,float n,float len,float spd,float wid,float sl,float seed){
  float y=q.y/len+uTime*spd/len*(.85+.3*r)+r*31.;float k=floor(y),f=y-k;float h=h21(vec2(c,k)+seed);
  float x=(fract(cx)-.5-(h21(vec2(k,c)+seed)-.5)*.7)/n;float L=.35+.6*fract(h*7.3);
  float body=smoothstep(0.,.05,f)*smoothstep(L,.04,f);        // cabeça nítida embaixo, rastro sumindo em cima
- return smoothstep(wid,wid*.15,abs(x))*body*step(h,.62)*(.45+.55*r2);}
+ return smoothstep(wid,wid*.15,abs(x))*body*step(h,.40)*(.25+.75*r2)*(.5+.5*h21(vec2(k,c*3.)+seed));}
 // ondulações de pingos no chão: xy = desvio do reflexo, z = brilho do anel, w = respingo
 vec4 splash(vec2 q,float n,float seed){
  vec4 o=vec4(0);vec2 g=q*vec2(n,n*2.6);
  for(int j=0;j<2;j++){float s=seed+float(j)*19.;vec2 gg=g+float(j)*vec2(.5,.37);vec2 id=floor(gg);float r=h21(id+s);float t=uTime*(1.1+.5*r)+r*9.;float k=floor(t),ph=t-k;
-  vec2 h=h22(id+k*3.7+s);vec2 f=fract(gg)-.5-(h-.5)*.45;float e=length(f),R=.04+ph*(.14+.16*h.x);float fade=(1.-ph)*(1.-ph)*step(.42,h21(id+k*1.9+s));float fo=step(.55,h21(id+k*2.3+s))*fade;
+  vec2 h=h22(id+k*3.7+s);vec2 f=fract(gg)-.5-(h-.5)*.45;float e=length(f),R=.04+ph*(.14+.16*h.x);float fade=(1.-ph)*(1.-ph)*step(.62,h21(id+k*1.9+s));float fo=step(.55,h21(id+k*2.3+s))*fade;
   float ring=smoothstep(.05,0.,abs(e-R))+.5*smoothstep(.035,0.,abs(e-R*.55));
   o.xy+=normalize(f+1e-4)*ring*fade;o.z+=ring*fade*smoothstep(-.1,.25,f.y+.12);
   for(int i=0;i<3;i++){vec2 u=h22(id+k*1.3+float(i)*8.1+s);vec2 dr=f-vec2((u.x-.5)*.9*ph,ph*(.7+1.3*u.y)-ph*ph*2.6);dr.y*=.42;o.w+=smoothstep(.022,.006,length(dr))*fo;}
@@ -42,7 +42,7 @@ vec4 splash(vec2 q,float n,float seed){
 vec3 lens(vec2 q){
  vec3 o=vec3(0);
  {vec2 g=q*9.;vec2 id=floor(g);vec2 h=h22(id+4.);float l=fract(uTime*.045*(1.+h.x)+h.y);float k=floor(uTime*.045*(1.+h.x)+h.y);h=h22(id+k*5.1);vec2 f=fract(g)-.5-(h-.5)*.55;f.x*=1.+.25*h.y;
-  float R=(.05+.15*h21(id+k+3.))*smoothstep(1.,.8,l)*smoothstep(0.,.03,l)*step(.66,h21(id+k*2.+9.));float m=smoothstep(R,R*.75,length(f))*step(.02,R);o+=vec3(f/max(R,.02)*m,m);}
+  float R=(.05+.15*h21(id+k+3.))*smoothstep(1.,.8,l)*smoothstep(0.,.03,l)*step(.80,h21(id+k*2.+9.));float m=smoothstep(R,R*.75,length(f))*step(.02,R);o+=vec3(f/max(R,.02)*m,m);}
  {vec2 g=q*vec2(5.5,1.15);float c=floor(g.x);float r=h11(c+31.);g.y+=r*17.;float t=uTime*(.09+.07*r)+r*5.;float k=floor(t);t-=k;float x=fract(g.x)-.5-(h11(c+k*3.)-.5)*.5-.06*sin(q.y*22.+c)-.03*sin(q.y*51.);
   float slip=t+.04*sin(t*40.+r*9.);float y=q.y-(1.08-slip*1.25);float on=step(.55,h11(c*2.3+k*7.+1.));
   vec2 f=vec2(x/5.5,y*(y>0.?.55:1.));float R=.0155;float m=smoothstep(R,R*.7,length(f))*on;o+=vec3(f/R*m,m);
@@ -82,7 +82,7 @@ void main(){
  vec4 sp=vec4(0);
 #ifdef FX_RAIN
  sp=splash(q,mix(26.,13.,smoothstep(.2,.9,d)),3.)+.7*splash(q+.31,mix(40.,21.,smoothstep(.2,.9,d)),8.);sp*=gr;
- p+=(sp.xy*vec2(.009,.007)+gr*vec2(n2(vec2(q.x*30.,q.y*70.+T*2.))-.5,0.)*.006)*uFxAmt;
+ p+=(sp.xy*vec2(.0055,.004)+gr*vec2(n2(vec2(q.x*30.,q.y*70.+T*2.))-.5,0.)*.006)*uFxAmt;
 #endif
 #ifdef FX_WATER // reflexo ondulando na água parada
  {float w=mv;float per=mix(120.,45.,d);p.x+=(sin(q.y*per*2.+T*2.1+3.*n2(q*9.))+.6*sin(q.y*per*3.7-T*1.6+q.x*14.))*.0026*w*uFxAmt;p.y+=sin(q.y*per+T*1.3+n2(q*6.+T*.3)*5.)*.0022*w*uFxAmt;}
@@ -145,23 +145,24 @@ void main(){
 
  // ---- clima ----
 #ifdef FX_RAIN
- {float gust=.15+.05*sin(T*.37)+.03*sin(T*.9);vec3 li=b5*1.15+blur(p,3.)*.35+amb*.5+vec3(.10,.115,.14)+fl*.5;li*=min(1.,.62/lum(li));
+ {float gust=.09+.04*sin(T*.37)+.03*sin(T*.9);vec3 li=b5*1.15+blur(p,3.)*.35+amb*.5+vec3(.10,.115,.14)+fl*.5;li*=min(1.,.62/lum(li));
   // ar molhado: longe fica lavado e cinza
-  float veil=(1.-d)*(.13+.13*fbm(vec2((q.x+q.y*gust)*5.,q.y*1.3+T*.9)));over(c,amb*.55+b5*.55+vec3(.07,.08,.10),veil);
+  float veil=(1.-d)*(.07+.09*fbm(vec2((q.x+q.y*gust)*5.,q.y*1.3+T*.9)));over(c,amb*.55+b5*.55+vec3(.07,.08,.10),veil);
   // chão encharcado: reflexos esticados na vertical
   vec3 rf=(blur(p+vec2(0,.05),4.)+blur(p+vec2(0,.12),5.)+blur(p+vec2(0,.2),5.))*.333;c+=rf*gr*(.30+.25*n2(vec2(q.x*24.,q.y*60.)))*uFxAmt;
   float r=0.;
-  r+=streak(q,150.,.10,1.35,.0011,gust,1.)*.34*front(.05,d);
-  r+=streak(q,105.,.14,1.6,.0012,gust,2.)*.40*front(.2,d);
-  r+=streak(q,72.,.20,1.95,.0014,gust*1.05,3.)*.46*front(.4,d);
-  r+=streak(q,44.,.28,2.4,.0017,gust*1.1,4.)*.50*front(.65,d);
-  r+=streak(q,23.,.42,3.1,.0024,gust*1.2,5.)*.34;
-  r+=streak(q,9.,.62,4.,.0050,gust*1.35,6.)*.20;           // gota desfocada perto da câmera
-  c+=li*r*1.55*uFxAmt;
+  // chuva fina: quase toda ao longe, poucos pingos perto, em pancadas que vão e voltam
+  float sq=.65+.35*sin(T*.23+q.x*1.7);
+  r+=streak(q,170.,.045,1.0,.00085,gust,1.)*.34*front(.05,d);
+  r+=streak(q,120.,.060,1.15,.00095,gust,2.)*.36*front(.2,d);
+  r+=streak(q,80.,.085,1.4,.0011,gust*1.04,3.)*.36*front(.4,d);
+  r+=streak(q,42.,.12,1.75,.0013,gust*1.08,4.)*.32*front(.65,d);
+  r+=streak(q,17.,.17,2.2,.0017,gust*1.12,5.)*.24;r*=sq;
+  c+=li*r*1.4*uFxAmt;
   // respingos: anéis no chão, coroa d'água e névoa na borda de cima dos objetos
-  c+=(li*1.5+.10)*(sp.z*.62+sp.w*1.5)*uFxAmt;
+  c+=(li*1.1+.03)*(sp.z*.26+sp.w*.55)*uFxAmt;
   float ed=smoothstep(.10,.32,d-dep(p+vec2(0,.013)))*(1.-gr)*smoothstep(.3,.5,d);float hop=n2(vec2(q.x*420.,q.y*300.-T*16.))*n2(vec2(q.x*190.+T*5.,T*15.));
-  c+=li*ed*smoothstep(.25,.7,hop)*.95*uFxAmt;}
+  c+=li*ed*smoothstep(.35,.8,hop)*.45*uFxAmt;}
 #endif
 #ifdef FX_SPRAY // água levantada pelas rodas
  {float f=fbm(vec2((q.x-.28)*7.,q.y*6.-T*2.6))*fbm(q*13.+vec2(T*1.2,-T*3.));float a=smoothstep(.12,.42,f)*smoothstep(.12,.3,p.y)*smoothstep(.72,.4,p.y);over(c,amb+.22,a*.55*(1.1-d*.55));}
