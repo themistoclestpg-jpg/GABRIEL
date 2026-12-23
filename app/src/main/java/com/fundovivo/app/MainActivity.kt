@@ -103,7 +103,7 @@ class MainActivity : Activity() {
                 background = GradientDrawable(GradientDrawable.Orientation.BOTTOM_TOP, intArrayOf(0xD9000000.toInt(), Color.TRANSPARENT))
             }
             val tag = c.label("", 11f, bold = true).apply { setPadding(dp(8), dp(4), dp(8), dp(4)); background = round(GLASS, dp(12)) }
-            val fav = c.label("", 20f).apply { gravity = Gravity.CENTER }
+            val fav = c.label("", 26f).apply { gravity = Gravity.CENTER; setShadowLayer(8f, 0f, 0f, Color.BLACK) }
             val box = FrameLayout(c).apply {
                 background = round(CARD, dp(18)); clipToOutline = true
                 outlineProvider = object : ViewOutlineProvider() { override fun getOutline(v: View, o: Outline) = o.setRoundRect(0, 0, v.width, v.height, dp(18).toFloat()) }
@@ -122,7 +122,7 @@ class MainActivity : Activity() {
 
         private fun heart(h: Cell, w: Wall) {
             val on = w.id in prefs.favs
-            h.fav.text = if (on) "❤️" else "🤍"
+            h.fav.text = if (on) "♥" else "♡"; h.fav.setTextColor(if (on) PINK else Color.WHITE)
             h.fav.contentDescription = if (on) "Remover dos favoritos" else "Favoritar"
         }
 

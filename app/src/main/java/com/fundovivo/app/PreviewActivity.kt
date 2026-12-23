@@ -55,7 +55,7 @@ class PreviewActivity : Activity() {
         }
         title = label("", 24f, bold = true)
         info = label("", 13f, 0xFFD5D8E6.toInt())
-        heart = pill("🤍", GLASS, 20f) { prefs.favs = prefs.favs.let { f -> if (wall.id in f) f - wall.id else f + wall.id }; bind() }
+        heart = pill("♡", GLASS, 22f) { prefs.favs = prefs.favs.let { f -> if (wall.id in f) f - wall.id else f + wall.id }; bind() }
         val names = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; addView(title); addView(info) }
         val top = LinearLayout(this).apply {
             gravity = Gravity.CENTER_VERTICAL
@@ -102,7 +102,7 @@ class PreviewActivity : Activity() {
         title.text = wall.title
         info.text = "${Catalog.CATEGORIES[wall.cat]} · ${pos + 1} de ${list.size} · arraste para trocar"
         val on = wall.id in prefs.favs
-        heart.text = if (on) "❤️" else "🤍"
+        heart.text = if (on) "♥" else "♡"; heart.setTextColor(if (on) PINK else 0xFFFFFFFF.toInt())
         heart.contentDescription = if (on) "Remover dos favoritos" else "Favoritar"
     }
 
