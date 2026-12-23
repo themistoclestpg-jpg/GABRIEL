@@ -1,5 +1,11 @@
 [
 {
+"id": "anime_samurai",
+"cat": "anime",
+"title": "Samurai do Pôr do Sol",
+"fx": "petals"
+},
+{
 "id": "s_showroom",
 "cat": "vivo3d",
 "title": "Showroom 3D",
