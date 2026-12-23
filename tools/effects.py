@@ -6,7 +6,7 @@ E={
 "anime_torii":("petals water rays","water:.62",None),
 "anime_neon":("rain neon lens","far",None),
 "anime_trem":("stars fog rays","sky",(.42,.42)),
-"anime_guerreiro":("fire embers bolt","fire",None),
+"anime_guerreiro":("aura_gold fire embers bolt","fire",None),
 "anime_dragao":("fire embers bolt","fire",None),
 "anime_ninja":("sky fog dust rays","sky",(.5,.73)),
 "anime_cometa":("stars water","water:.62",None),
