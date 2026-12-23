@@ -603,13 +603,13 @@
 ]
 },
 {
-"id": "baixo_encontro",
+"id": "baixo_picape",
 "cat": "baixos",
-"title": "Encontro de Baixos",
-"fx": "rain neon shine",
+"title": "Picape Hot Rod",
+"fx": "leaves shine dust sky",
 "light": [
-0.0,
-0.721
+0.9,
+0.95
 ]
 },
 {
@@ -704,6 +704,16 @@
 ]
 },
 {
+"id": "baixo_perua",
+"cat": "baixos",
+"title": "Perua de Praia",
+"fx": "rays dust shine",
+"light": [
+0.831,
+0.78
+]
+},
+{
 "id": "pais_deserto",
 "cat": "paisagem",
 "title": "Dunas ao Luar",
@@ -771,6 +781,16 @@
 ]
 },
 {
+"id": "baixo_rosa",
+"cat": "baixos",
+"title": "Rosa Neon",
+"fx": "rain neon lens shine",
+"light": [
+0.046,
+0.839
+]
+},
+{
 "id": "pais_inverno",
 "cat": "paisagem",
 "title": "Vila no Inverno",
@@ -818,6 +838,16 @@
 ]
 },
 {
+"id": "baixo_verde",
+"cat": "baixos",
+"title": "Clássico Esmeralda",
+"fx": "neon dust shine rays",
+"light": [
+0.0,
+0.602
+]
+},
+{
 "id": "anime_cometa",
 "cat": "anime",
 "title": "A Noite do Cometa",
@@ -835,11 +865,31 @@
 "scale": 0.75
 },
 {
+"id": "baixo_grafite",
+"cat": "baixos",
+"title": "Sedã Executivo",
+"fx": "fog shine rays",
+"light": [
+0.0,
+0.605
+]
+},
+{
 "id": "s_planeta",
 "cat": "vivo3d",
 "title": "Planeta dos Anéis",
 "scene": true,
 "scale": 0.85
+},
+{
+"id": "baixo_encontro",
+"cat": "baixos",
+"title": "Encontro de Baixos",
+"fx": "rain neon shine",
+"light": [
+0.0,
+0.721
+]
 },
 {
 "id": "s_aurora",
