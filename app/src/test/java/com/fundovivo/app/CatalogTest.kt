@@ -20,9 +20,21 @@ class CatalogTest {
         assertEquals(all.size, all.map { it.id }.toSet().size)
         for (w in all) {
             assertTrue(w.cat, w.cat in Catalog.CATEGORIES)
-            assertTrue(w.fx, w.fx in Catalog.FX)
         }
         for (c in Catalog.CATEGORIES.keys - Catalog.ALL - Catalog.FAV) assertTrue("categoria vazia: $c", all.any { it.cat == c })
+    }
+
+    /** Cada efeito pedido tem de existir no shader; faísca exige o ponto de origem. */
+    @Test fun efeitosExistem() {
+        val src = File(assets, "shaders/image.frag").readText()
+        for (w in all.filter { !it.scene }) {
+            assertTrue("${w.id} sem efeito", w.fx.isNotEmpty())
+            for (f in w.fx) assertTrue("${w.id}: $f", Regex("FX_${f.uppercase()}\\b").containsMatchIn(src))
+            assertNotNull(w.id, w.light)
+            assertEquals(w.id, "sparks" in w.fx, w.spark != null)
+        }
+        val w = Wall("x", "anime", "X", listOf("rain", "neon"), false, 1f, .5 to .25)
+        assertEquals("#define FX_RAIN\n#define FX_NEON\n#define LIGHT vec2(0.5000,0.2500)\n", w.defines)
     }
 
     /** Lê o cabeçalho WebP: a arte tem de ser mesmo 4320 x 7680. */

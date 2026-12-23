@@ -35,7 +35,7 @@ class WallRenderer(private val ctx: Context) {
 
     private fun source(w: Wall): String {
         val body = asset(if (w.scene) w.shader else "shaders/image.frag").replace("//#include car", asset("shaders/car.glsl"))
-        val def = if (w.scene) "" else "#define FX ${Catalog.FX[w.fx] ?: 0}\n"
+        val def = if (w.scene) "" else w.defines
         return asset("shaders/common.glsl") + "\n" + def + body
     }
 

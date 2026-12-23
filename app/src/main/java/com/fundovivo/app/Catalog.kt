@@ -2,13 +2,25 @@ package com.fundovivo.app
 
 import android.content.Context
 import org.json.JSONArray
+import org.json.JSONObject
+import java.util.Locale
 
 /** Um papel de parede: arte 8K com profundidade ("img") ou cena 3D calculada em tempo real ("scene"). */
-data class Wall(val id: String, val cat: String, val title: String, val fx: String, val scene: Boolean, val scale: Float) {
+data class Wall(val id: String, val cat: String, val title: String, val fx: List<String>, val scene: Boolean, val scale: Float,
+                val light: Pair<Double, Double>? = null, val spark: Pair<Double, Double>? = null) {
     val image get() = "wall/$id.webp"
     val depth get() = "depth/$id.webp"
     val thumb get() = "thumb/$id.webp"
     val shader get() = "shaders/$id.frag"
+
+    /** Liga no image.frag só os efeitos desta arte. */
+    val defines get() = buildString {
+        for (f in fx) append("#define FX_${f.uppercase(Locale.ROOT)}\n")
+        light?.let { append(vec("LIGHT", it)) }
+        spark?.let { append(vec("SPARK", it)) }
+    }
+
+    private fun vec(n: String, p: Pair<Double, Double>) = "#define $n vec2(%.4f,%.4f)\n".format(Locale.ROOT, p.first, p.second)
 }
 
 object Catalog {
@@ -23,12 +35,6 @@ object Catalog {
         "fantasia" to "🐉 Fantasia", "animais" to "🐺 Animais", "oceano" to "🌊 Oceano", "abstrato" to "💎 Abstrato",
     )
 
-    /** Número de cada efeito dentro do image.frag. */
-    val FX = mapOf(
-        "dust" to 0, "rain" to 1, "snow" to 2, "petals" to 3, "leaves" to 4, "embers" to 5, "stars" to 6,
-        "fog" to 7, "bubbles" to 8, "fireflies" to 9, "speed" to 10,
-    )
-
     @Volatile private var cache: List<Wall>? = null
 
     fun load(ctx: Context): List<Wall> = cache ?: parse(
@@ -39,10 +45,12 @@ object Catalog {
         val a = JSONArray(json)
         return List(a.length()) {
             val o = a.getJSONObject(it)
-            Wall(o.getString("id"), o.getString("cat"), o.getString("title"), o.optString("fx", "dust"),
-                o.optBoolean("scene"), o.optDouble("scale", 1.0).toFloat())
+            Wall(o.getString("id"), o.getString("cat"), o.getString("title"), o.optString("fx").split(" ").filter { it.isNotEmpty() },
+                o.optBoolean("scene"), o.optDouble("scale", 1.0).toFloat(), point(o, "light"), point(o, "spark"))
         }
     }
+
+    private fun point(o: JSONObject, k: String) = o.optJSONArray(k)?.let { it.getDouble(0) to it.getDouble(1) }
 
     fun filter(all: List<Wall>, cat: String, favs: Set<String>): List<Wall> = when (cat) {
         ALL -> all

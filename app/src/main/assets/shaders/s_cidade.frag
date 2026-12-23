@@ -1,5 +1,5 @@
 // Voo entre arranha-céus (DDA em grade)
-float H(vec2 c){if(abs(c.x)<1.)return 0.;float h=h21(c);return 2.+h*h*11.*smoothstep(0.,4.,abs(c.x))+h*3.;}
+float H(vec2 c){if(abs(c.x)<1.5)return 0.;float h=h21(c);return 2.+h*h*11.*smoothstep(0.,4.,abs(c.x))+h*3.;}
 void main(){vec2 p=(FC*2.-uFull)/uFull.y;float T=uTime*2.2;
  vec3 ro=vec3(.5+sin(uTime*.23)*.6+uTilt.x*.5,3.4+sin(uTime*.17)*.8,T);vec3 d=normalize(vec3(p.x,p.y*1.-.06+uTilt.y*.12,1.05));d.xz=rot(sin(uTime*.19)*.16+uTilt.x*.16)*d.xz;d.xy=rot(sin(uTime*.23)*.1)*d.xy;
  vec3 fogc=mix(vec3(.55,.12,.45),vec3(.03,.05,.2),smoothstep(-.1,.75,d.y));vec3 c=fogc+starField(p*1.1,18.)*smoothstep(.35,.9,d.y);

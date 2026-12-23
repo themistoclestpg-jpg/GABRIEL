@@ -3,13 +3,21 @@
 "id": "carro_super",
 "cat": "carros",
 "title": "Supercarro Vermelho",
-"fx": "rain"
+"fx": "rain neon lens shine",
+"light": [
+0.491,
+0.772
+]
 },
 {
 "id": "anime_samurai",
 "cat": "anime",
 "title": "Samurai do Pôr do Sol",
-"fx": "petals"
+"fx": "petals rays sky sway",
+"light": [
+0.48,
+0.753
+]
 },
 {
 "id": "s_showroom",
@@ -22,79 +30,131 @@
 "id": "game_cavaleiro",
 "cat": "games",
 "title": "Cavaleiro das Cinzas",
-"fx": "embers"
+"fx": "fire embers smoke",
+"light": [
+0.213,
+0.452
+]
 },
 {
 "id": "filme_detetive",
 "cat": "filmes",
 "title": "Noir na Chuva",
-"fx": "rain"
+"fx": "rain rays fog",
+"light": [
+0.5,
+0.8
+]
 },
 {
 "id": "baixo_hatch",
 "cat": "baixos",
 "title": "Hatch na Fixa",
-"fx": "dust"
+"fx": "rays dust shine",
+"light": [
+0.0,
+0.625
+]
 },
 {
 "id": "pais_montanha",
 "cat": "paisagem",
 "title": "Lago Alpino",
-"fx": "dust"
+"fx": "water rays dust sway",
+"light": [
+0.789,
+0.938
+]
 },
 {
 "id": "corrida_formula",
 "cat": "corrida",
 "title": "Fórmula na Chuva",
-"fx": "rain"
+"fx": "rain spray lens",
+"light": [
+0.5,
+0.6
+]
 },
 {
 "id": "espaco_nebulosa",
 "cat": "espaco",
 "title": "Nebulosa Fênix",
-"fx": "stars"
+"fx": "nebula stars dust",
+"light": [
+0.45,
+0.55
+]
 },
 {
 "id": "cyber_rua",
 "cat": "cyberpunk",
 "title": "Beco Holográfico",
-"fx": "rain"
+"fx": "rain neon fog lens",
+"light": [
+0.487,
+0.773
+]
 },
 {
 "id": "fant_dragao",
 "cat": "fantasia",
 "title": "Dragão de Gelo",
-"fx": "snow"
+"fx": "snow sky fog",
+"light": [
+0.733,
+0.783
+]
 },
 {
 "id": "animal_lobo",
 "cat": "animais",
 "title": "Lobo da Neve",
-"fx": "snow"
+"fx": "snow sway",
+"light": [
+0.998,
+0.45
+]
 },
 {
 "id": "mar_recife",
 "cat": "oceano",
 "title": "Recife Vivo",
-"fx": "bubbles"
+"fx": "sea rays",
+"light": [
+0.53,
+0.776
+]
 },
 {
 "id": "abs_vidro",
 "cat": "abstrato",
 "title": "Vidro Líquido",
-"fx": "dust"
+"fx": "flow hue dust",
+"light": [
+0.5,
+0.5
+]
 },
 {
 "id": "carro_jdm",
 "cat": "carros",
 "title": "JDM Noturno",
-"fx": "rain"
+"fx": "rain neon shine",
+"light": [
+0.056,
+0.666
+]
 },
 {
 "id": "anime_ceu",
 "cat": "anime",
 "title": "Céu de Verão",
-"fx": "dust"
+"fx": "sky sway leaves",
+"light": [
+0.75,
+0.85
+]
 },
 {
 "id": "s_retro",
@@ -107,79 +167,139 @@
 "id": "game_espacial",
 "cat": "games",
 "title": "Soldado Estelar",
-"fx": "dust"
+"fx": "nebula stars dust shine",
+"light": [
+0.45,
+0.75
+]
 },
 {
 "id": "filme_astronauta",
 "cat": "filmes",
 "title": "Além do Horizonte",
-"fx": "stars"
+"fx": "nebula water stars embers",
+"light": [
+0.62,
+0.68
+]
 },
 {
 "id": "baixo_sedan",
 "cat": "baixos",
 "title": "Sedã no Chão",
-"fx": "rain"
+"fx": "rain neon shine lens",
+"light": [
+0.598,
+0.838
+]
 },
 {
 "id": "pais_aurora",
 "cat": "paisagem",
 "title": "Aurora Boreal",
-"fx": "snow"
+"fx": "sky stars water snow",
+"light": [
+0.4,
+0.7
+]
 },
 {
 "id": "corrida_drift",
 "cat": "corrida",
 "title": "Drift em Chamas",
-"fx": "embers"
+"fx": "smoke embers sparks shine",
+"light": [
+0.311,
+0.633
+],
+"spark": [
+0.42,
+0.43
+]
 },
 {
 "id": "espaco_planeta",
 "cat": "espaco",
 "title": "Gigante Vermelho",
-"fx": "stars"
+"fx": "stars fog fall",
+"light": [
+0.4,
+0.8
+]
 },
 {
 "id": "cyber_robo",
 "cat": "cyberpunk",
 "title": "Androide",
-"fx": "dust"
+"fx": "neon sparks dust shine",
+"light": [
+0.222,
+0.454
+],
+"spark": [
+0.75,
+0.35
+]
 },
 {
 "id": "fant_floresta",
 "cat": "fantasia",
 "title": "Floresta Encantada",
-"fx": "fireflies"
+"fx": "fireflies water fog rays",
+"light": [
+0.75,
+0.88
+]
 },
 {
 "id": "animal_leao",
 "cat": "animais",
 "title": "Rei Leão Dourado",
-"fx": "dust"
+"fx": "rays dust sway",
+"light": [
+0.95,
+0.95
+]
 },
 {
 "id": "mar_medusa",
 "cat": "oceano",
 "title": "Medusas de Luz",
-"fx": "bubbles"
+"fx": "sea hue",
+"light": [
+0.602,
+0.84
+]
 },
 {
 "id": "abs_esferas",
 "cat": "abstrato",
 "title": "Esferas de Ouro",
-"fx": "dust"
+"fx": "shine rays dust",
+"light": [
+0.8,
+0.9
+]
 },
 {
 "id": "carro_classico",
 "cat": "carros",
 "title": "Muscle Clássico",
-"fx": "dust"
+"fx": "sky dust shine rays",
+"light": [
+0.791,
+0.667
+]
 },
 {
 "id": "anime_torii",
 "cat": "anime",
 "title": "Portal Torii",
-"fx": "petals"
+"fx": "petals water rays",
+"light": [
+0.504,
+0.627
+]
 },
 {
 "id": "s_buraco",
@@ -192,79 +312,131 @@
 "id": "game_pixel",
 "cat": "games",
 "title": "Vila de Blocos",
-"fx": "dust"
+"fx": "fall rays dust",
+"light": [
+0.15,
+0.95
+]
 },
 {
 "id": "filme_deserto",
 "cat": "filmes",
 "title": "Planeta Deserto",
-"fx": "dust"
+"fx": "sky dust rays smoke",
+"light": [
+0.47,
+0.86
+]
 },
 {
-"id": "baixo_encontro",
+"id": "baixo_besouro",
 "cat": "baixos",
-"title": "Encontro de Baixos",
-"fx": "rain"
+"title": "Besouro Rebaixado",
+"fx": "rays dust shine sway",
+"light": [
+0.848,
+0.779
+]
 },
 {
 "id": "pais_cachoeira",
 "cat": "paisagem",
 "title": "Cachoeira Tropical",
-"fx": "fog"
+"fx": "fall fog rays sway",
+"light": [
+0.5,
+0.95
+]
 },
 {
 "id": "corrida_moto",
 "cat": "corrida",
 "title": "Superbike",
-"fx": "speed"
+"fx": "speed rays dust",
+"light": [
+0.45,
+0.86
+]
 },
 {
 "id": "espaco_astro",
 "cat": "espaco",
 "title": "Deriva Cósmica",
-"fx": "stars"
+"fx": "nebula stars dust shine",
+"light": [
+0.5,
+0.5
+]
 },
 {
 "id": "cyber_torres",
 "cat": "cyberpunk",
 "title": "Torres de Néon",
-"fx": "rain"
+"fx": "rain air neon fog lens",
+"light": [
+0.55,
+0.62
+]
 },
 {
 "id": "fant_castelo",
 "cat": "fantasia",
 "title": "Castelo nas Nuvens",
-"fx": "dust"
+"fx": "fall sky rays dust",
+"light": [
+0.394,
+0.746
+]
 },
 {
 "id": "animal_tigre",
 "cat": "animais",
 "title": "Tigre na Chuva",
-"fx": "rain"
+"fx": "rain fog lens",
+"light": [
+0.489,
+0.777
+]
 },
 {
 "id": "mar_onda",
 "cat": "oceano",
 "title": "Onda Perfeita",
-"fx": "dust"
+"fx": "wave rays dust",
+"light": [
+0.515,
+0.636
+]
 },
 {
 "id": "abs_cristal",
 "cat": "abstrato",
 "title": "Caverna de Cristal",
-"fx": "fireflies"
+"fx": "fireflies rays shine hue",
+"light": [
+0.517,
+0.797
+]
 },
 {
 "id": "carro_garagem",
 "cat": "carros",
 "title": "Garagem Secreta",
-"fx": "dust"
+"fx": "rays dust shine smoke",
+"light": [
+0.33,
+0.95
+]
 },
 {
 "id": "anime_neon",
 "cat": "anime",
 "title": "Noite em Tóquio",
-"fx": "rain"
+"fx": "rain neon lens",
+"light": [
+0.998,
+0.468
+]
 },
 {
 "id": "s_cidade",
@@ -277,73 +449,131 @@
 "id": "game_arcade",
 "cat": "games",
 "title": "Fliperama Neon",
-"fx": "dust"
+"fx": "neon rays dust smoke",
+"light": [
+0.5,
+0.55
+]
 },
 {
 "id": "filme_futuro",
 "cat": "filmes",
 "title": "Cidade do Amanhã",
-"fx": "rain"
+"fx": "rain air neon lens fog",
+"light": [
+0.498,
+0.517
+]
+},
+{
+"id": "baixo_lowrider",
+"cat": "baixos",
+"title": "Lowrider Candy",
+"fx": "rays dust shine sky",
+"light": [
+0.9,
+0.9
+]
 },
 {
 "id": "pais_outono",
 "cat": "paisagem",
 "title": "Outono Dourado",
-"fx": "leaves"
+"fx": "leaves rays fog sway",
+"light": [
+0.493,
+0.785
+]
 },
 {
 "id": "corrida_rally",
 "cat": "corrida",
 "title": "Rally Extremo",
-"fx": "dust"
+"fx": "speed smoke dust",
+"light": [
+0.5,
+0.68
+]
 },
 {
 "id": "espaco_portal",
 "cat": "espaco",
 "title": "Portal Estelar",
-"fx": "embers"
+"fx": "nebula embers rays stars",
+"light": [
+0.53,
+0.62
+]
 },
 {
 "id": "cyber_gato",
 "cat": "cyberpunk",
 "title": "Gato Hacker",
-"fx": "rain"
+"fx": "rain air neon lens",
+"light": [
+0.204,
+0.453
+]
 },
 {
 "id": "fant_fenix",
 "cat": "fantasia",
 "title": "Fênix",
-"fx": "embers"
+"fx": "fire embers",
+"light": [
+0.531,
+0.617
+]
 },
 {
 "id": "animal_aguia",
 "cat": "animais",
 "title": "Águia Real",
-"fx": "dust"
+"fx": "sky dust rays",
+"light": [
+0.95,
+0.95
+]
 },
 {
 "id": "mar_atlantida",
 "cat": "oceano",
 "title": "Atlântida",
-"fx": "bubbles"
+"fx": "sea rays",
+"light": [
+0.496,
+0.786
+]
 },
 {
 "id": "abs_tinta",
 "cat": "abstrato",
 "title": "Explosão de Cor",
-"fx": "embers"
+"fx": "speed embers hue",
+"light": [
+0.5,
+0.5
+]
 },
 {
 "id": "carro_neve",
 "cat": "carros",
 "title": "4x4 na Neve",
-"fx": "snow"
+"fx": "snow rays",
+"light": [
+0.517,
+0.627
+]
 },
 {
 "id": "anime_trem",
 "cat": "anime",
 "title": "Trem sobre o Mar",
-"fx": "stars"
+"fx": "stars fog rays",
+"light": [
+0.42,
+0.42
+]
 },
 {
 "id": "s_sakura",
@@ -356,49 +586,95 @@
 "id": "game_chefe",
 "cat": "games",
 "title": "Chefão Final",
-"fx": "embers"
+"fx": "fire embers smoke",
+"light": [
+0.196,
+0.451
+]
 },
 {
-"id": "filme_terror",
+"id": "filme_dino",
 "cat": "filmes",
-"title": "A Casa na Névoa",
-"fx": "fog"
+"title": "Era dos Gigantes",
+"fx": "rays fog dust sway",
+"light": [
+0.624,
+1.0
+]
+},
+{
+"id": "baixo_encontro",
+"cat": "baixos",
+"title": "Encontro de Baixos",
+"fx": "rain neon shine",
+"light": [
+0.0,
+0.721
+]
 },
 {
 "id": "pais_praia",
 "cat": "paisagem",
 "title": "Praia Secreta",
-"fx": "dust"
+"fx": "wave rays sway",
+"light": [
+0.519,
+0.609
+]
 },
 {
 "id": "corrida_lemans",
 "cat": "corrida",
 "title": "24 Horas",
-"fx": "speed"
+"fx": "speed sparks shine",
+"light": [
+0.45,
+0.66
+],
+"spark": [
+0.35,
+0.22
+]
 },
 {
 "id": "animal_baleia",
 "cat": "animais",
 "title": "Baleia Cósmica",
-"fx": "stars"
+"fx": "nebula stars dust",
+"light": [
+0.5,
+0.6
+]
 },
 {
 "id": "abs_dobras",
 "cat": "abstrato",
 "title": "Camadas de Papel",
-"fx": "dust"
+"fx": "rays dust",
+"light": [
+0.465,
+0.799
+]
 },
 {
 "id": "carro_cyber",
 "cat": "carros",
 "title": "Cyber Coupé",
-"fx": "rain"
+"fx": "rain neon lens shine",
+"light": [
+0.0,
+0.781
+]
 },
 {
 "id": "anime_guerreiro",
 "cat": "anime",
 "title": "Aura do Guerreiro",
-"fx": "embers"
+"fx": "fire embers bolt",
+"light": [
+0.648,
+0.692
+]
 },
 {
 "id": "s_blocos",
@@ -411,37 +687,61 @@
 "id": "game_controle",
 "cat": "games",
 "title": "Joystick Lendário",
-"fx": "dust"
+"fx": "rays dust shine",
+"light": [
+0.5,
+0.88
+]
 },
 {
-"id": "filme_cinema",
+"id": "filme_heroi",
 "cat": "filmes",
-"title": "Sessão Mágica",
-"fx": "dust"
+"title": "Vigilante",
+"fx": "rain bolt rays",
+"light": [
+0.837,
+0.785
+]
 },
 {
 "id": "pais_deserto",
 "cat": "paisagem",
 "title": "Dunas ao Luar",
-"fx": "stars"
+"fx": "stars nebula dust",
+"light": [
+0.6,
+0.7
+]
 },
 {
 "id": "corrida_largada",
 "cat": "corrida",
 "title": "Corrida Futurista",
-"fx": "speed"
+"fx": "speed neon embers",
+"light": [
+0.42,
+0.5
+]
 },
 {
 "id": "carro_dourado",
 "cat": "carros",
 "title": "Ouro Negro",
-"fx": "embers"
+"fx": "embers rays shine smoke",
+"light": [
+0.313,
+0.7
+]
 },
 {
 "id": "anime_dragao",
 "cat": "anime",
 "title": "Mestre do Dragão",
-"fx": "embers"
+"fx": "fire embers bolt",
+"light": [
+0.524,
+0.632
+]
 },
 {
 "id": "s_tunel",
@@ -454,19 +754,41 @@
 "id": "game_mundo",
 "cat": "games",
 "title": "Mundo Aberto",
-"fx": "petals"
+"fx": "sky rays petals sway",
+"light": [
+0.35,
+0.78
+]
+},
+{
+"id": "filme_terror",
+"cat": "filmes",
+"title": "A Casa na Névoa",
+"fx": "sky fog bolt",
+"light": [
+0.502,
+0.778
+]
 },
 {
 "id": "pais_inverno",
 "cat": "paisagem",
 "title": "Vila no Inverno",
-"fx": "snow"
+"fx": "snow neon",
+"light": [
+0.213,
+0.452
+]
 },
 {
 "id": "anime_ninja",
 "cat": "anime",
 "title": "Ninja da Lua",
-"fx": "dust"
+"fx": "sky fog dust rays",
+"light": [
+0.5,
+0.73
+]
 },
 {
 "id": "s_metal",
@@ -479,13 +801,31 @@
 "id": "game_battle",
 "cat": "games",
 "title": "Mecha de Guerra",
-"fx": "rain"
+"fx": "rain bolt neon smoke",
+"light": [
+0.624,
+0.693
+]
+},
+{
+"id": "filme_cinema",
+"cat": "filmes",
+"title": "Sessão Mágica",
+"fx": "rays dust",
+"light": [
+0.5,
+0.7
+]
 },
 {
 "id": "anime_cometa",
 "cat": "anime",
 "title": "A Noite do Cometa",
-"fx": "stars"
+"fx": "stars water",
+"light": [
+0.506,
+0.623
+]
 },
 {
 "id": "s_oceano",
