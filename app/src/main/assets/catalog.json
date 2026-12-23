@@ -667,7 +667,7 @@
 "id": "anime_guerreiro",
 "cat": "anime",
 "title": "Aura do Guerreiro",
-"fx": "fire embers bolt",
+"fx": "aura_gold fire embers bolt",
 "light": [
 0.648,
 0.692
@@ -862,6 +862,16 @@
 "scale": 0.7
 },
 {
+"id": "filme_sabre",
+"cat": "filmes",
+"title": "Cavaleiro Estelar",
+"fx": "smoke neon dust shine",
+"light": [
+0.5,
+0.6
+]
+},
+{
 "id": "baixo_verde",
 "cat": "baixos",
 "title": "Clássico Esmeralda",
@@ -872,11 +882,31 @@
 ]
 },
 {
+"id": "anime_vento",
+"cat": "anime",
+"title": "Ninja do Vento",
+"fx": "aura_blue sky leaves",
+"light": [
+0.83,
+0.78
+]
+},
+{
 "id": "m_pista",
 "cat": "vivo3d",
 "title": "Pista ao Amanhecer",
 "scene": true,
 "mesh": true
+},
+{
+"id": "filme_magos",
+"cat": "filmes",
+"title": "Castelo dos Magos",
+"fx": "stars sky fireflies fog",
+"light": [
+0.819,
+0.783
+]
 },
 {
 "id": "baixo_grafite",
@@ -889,11 +919,31 @@
 ]
 },
 {
+"id": "anime_aura",
+"cat": "anime",
+"title": "Aura Dourada",
+"fx": "aura_gold embers bolt",
+"light": [
+0.45,
+0.95
+]
+},
+{
 "id": "m_navio",
 "cat": "vivo3d",
 "title": "Navio Pirata no Mar",
 "scene": true,
 "mesh": true
+},
+{
+"id": "filme_torre",
+"cat": "filmes",
+"title": "A Torre Sombria",
+"fx": "fire embers smoke",
+"light": [
+0.5,
+0.75
+]
 },
 {
 "id": "baixo_encontro",
@@ -906,11 +956,41 @@
 ]
 },
 {
+"id": "anime_ghoul",
+"cat": "anime",
+"title": "Máscara Rubra",
+"fx": "aura_red embers",
+"light": [
+0.47,
+0.85
+]
+},
+{
 "id": "s_sakura",
 "cat": "vivo3d",
 "title": "Lago das Cerejeiras",
 "scene": true,
 "scale": 0.85
+},
+{
+"id": "filme_tecno",
+"cat": "filmes",
+"title": "Herói de Titânio",
+"fx": "sky rays shine",
+"light": [
+0.998,
+0.823
+]
+},
+{
+"id": "anime_pirata",
+"cat": "anime",
+"title": "Mar dos Piratas",
+"fx": "sky rays dust",
+"light": [
+0.7,
+0.8
+]
 },
 {
 "id": "m_touro",
@@ -920,11 +1000,55 @@
 "mesh": true
 },
 {
+"id": "filme_kaiju",
+"cat": "filmes",
+"title": "Rei dos Monstros",
+"fx": "rain air bolt aura_blue",
+"light": [
+0.5,
+0.6
+]
+},
+{
+"id": "anime_agua",
+"cat": "anime",
+"title": "Lâmina das Ondas",
+"fx": "water rain fog",
+"light": [
+0.73,
+0.97
+]
+},
+{
 "id": "m_predio",
 "cat": "vivo3d",
 "title": "Noite de Gala",
 "scene": true,
 "mesh": true
+},
+{
+"id": "filme_tempo",
+"cat": "filmes",
+"title": "Máquina do Tempo",
+"fx": "speed bolt sparks shine",
+"light": [
+0.5,
+0.6
+],
+"spark": [
+0.5,
+0.25
+]
+},
+{
+"id": "anime_tita",
+"cat": "anime",
+"title": "A Muralha",
+"fx": "sky smoke embers",
+"light": [
+0.998,
+0.785
+]
 },
 {
 "id": "s_planeta",
@@ -934,6 +1058,26 @@
 "scale": 0.85
 },
 {
+"id": "filme_codigo",
+"cat": "filmes",
+"title": "Código Verde",
+"fx": "aura_green rain air",
+"light": [
+0.5,
+0.6
+]
+},
+{
+"id": "anime_feiticeiro",
+"cat": "anime",
+"title": "Domínio Violeta",
+"fx": "aura_purple dust hue",
+"light": [
+0.5,
+0.6
+]
+},
+{
 "id": "m_jade",
 "cat": "vivo3d",
 "title": "Corcel de Jade",
@@ -941,11 +1085,51 @@
 "mesh": true
 },
 {
+"id": "filme_lua",
+"cat": "filmes",
+"title": "Selva Luminosa",
+"fx": "fireflies stars sky fog",
+"light": [
+0.6,
+0.75
+]
+},
+{
+"id": "anime_ceifador",
+"cat": "anime",
+"title": "Ceifador da Lua",
+"fx": "aura_blue sky dust",
+"light": [
+0.833,
+0.775
+]
+},
+{
 "id": "m_gotica",
 "cat": "vivo3d",
 "title": "Rainha Acorrentada",
 "scene": true,
 "mesh": true
+},
+{
+"id": "filme_gladiador",
+"cat": "filmes",
+"title": "Arena",
+"fx": "rays dust",
+"light": [
+0.8,
+0.85
+]
+},
+{
+"id": "anime_alquimia",
+"cat": "anime",
+"title": "Círculo Alquímico",
+"fx": "aura_gold dust rays",
+"light": [
+0.998,
+0.874
+]
 },
 {
 "id": "s_vidro",
@@ -956,6 +1140,26 @@
 "photo": "env/shanghai_bund_bg.webp"
 },
 {
+"id": "filme_faroeste",
+"cat": "filmes",
+"title": "Duelo ao Pôr do Sol",
+"fx": "dust rays sky fog",
+"light": [
+0.5,
+0.6
+]
+},
+{
+"id": "anime_mecha",
+"cat": "anime",
+"title": "Piloto do Amanhã",
+"fx": "sky water dust",
+"light": [
+0.83,
+0.776
+]
+},
+{
 "id": "m_boombox",
 "cat": "vivo3d",
 "title": "Boombox Retrô",
@@ -963,11 +1167,51 @@
 "mesh": true
 },
 {
+"id": "filme_navio",
+"cat": "filmes",
+"title": "Noite no Oceano",
+"fx": "stars water fog",
+"light": [
+0.5,
+0.55
+]
+},
+{
+"id": "anime_raposa",
+"cat": "anime",
+"title": "Espírito da Raposa",
+"fx": "fire embers sway",
+"light": [
+0.5,
+0.7
+]
+},
+{
 "id": "s_metal",
 "cat": "vivo3d",
 "title": "Metal Líquido",
 "scene": true,
 "scale": 0.85
+},
+{
+"id": "filme_tubarao",
+"cat": "filmes",
+"title": "Mar Profundo",
+"fx": "sea rays",
+"light": [
+0.45,
+0.9
+]
+},
+{
+"id": "anime_cacador",
+"cat": "anime",
+"title": "Caçador das Sombras",
+"fx": "aura_purple embers smoke",
+"light": [
+0.5,
+0.7
+]
 },
 {
 "id": "m_cavalo",

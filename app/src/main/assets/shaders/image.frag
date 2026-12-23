@@ -161,7 +161,8 @@ void main(){
   vec3 a=AURA*(fl2*1.5+near*near*.35)+vec3(1.,.95,.82)*pow(fl2,2.2)*.8;a=a/(1.+.35*lum(a));c+=a*bk*pl*uFxAmt*(1.-c*.55);
   float rim=smoothstep(.0,.35,d-min(min(dep(p+vec2(.014,0)),dep(p-vec2(.014,0))),dep(p+vec2(0,.010))))*(1.-bk);c+=(AURA*.75+.06)*rim*(.4+.8*tg)*pl*uFxAmt;c+=c*AURA*(1.-bk)*.16*pl*uFxAmt;
   // faíscas de eletricidade coladas ao corpo
-  float el=abs(n2(q*vec2(11.,15.)+vec2(floor(T*13.)*3.7,-T))-.5);c+=(AURA*.6+.55)*smoothstep(.018,.0,el)*near*step(.62,h11(floor(T*13.)))*.9*uFxAmt;
+  float ek=floor(T*13.);vec2 eq=q*vec2(11.,15.)+vec2(ek*3.7,-T);eq+=(vec2(n2(eq*4.+3.),n2(eq*4.+40.))-.5)*.75+(vec2(n2(eq*11.+9.),n2(eq*11.+70.))-.5)*.28;
+  float el=abs(n2(eq)-.5);c+=(AURA*.6+.55)*smoothstep(.022,.0,el)*near*bk*smoothstep(.52,.75,n2(q*7.+ek*5.1))*step(.62,h11(ek))*1.1*uFxAmt;
   vec2 id,lo;for(int i=0;i<3;i++){float s=float(i)*7.7+2.;float r=dots(q+vec2(sin(q.y*9.+T+s)*.02,0.),mix(20.,9.,float(i)*.5),-.42,.15,.085,0.,.4,s,id,lo);c+=(AURA*1.4+.3)*r*uFxAmt*.9;}}
 #endif
 
