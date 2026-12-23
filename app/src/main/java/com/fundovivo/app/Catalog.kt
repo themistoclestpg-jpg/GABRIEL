@@ -7,10 +7,11 @@ import java.util.Locale
 
 /** Um papel de parede: arte 8K com profundidade ("img") ou cena 3D calculada em tempo real ("scene"). */
 data class Wall(val id: String, val cat: String, val title: String, val fx: List<String>, val scene: Boolean, val scale: Float,
-                val light: Pair<Double, Double>? = null, val spark: Pair<Double, Double>? = null) {
-    val image get() = "wall/$id.webp"
-    val depth get() = "depth/$id.webp"
-    val thumb get() = "thumb/$id.webp"
+                val light: Pair<Double, Double>? = null, val spark: Pair<Double, Double>? = null,
+                val mesh: Boolean = false, val photo: String = "", val dir: String? = null) {
+    val image get() = if (dir != null) "$dir/img.webp" else "wall/$id.webp"
+    val depth get() = if (dir != null) "$dir/depth.webp" else "depth/$id.webp"
+    val thumb get() = if (dir != null) "$dir/thumb.webp" else "thumb/$id.webp"
     val shader get() = "shaders/$id.frag"
 
     /** Liga no image.frag só os efeitos desta arte. */
@@ -29,7 +30,7 @@ object Catalog {
 
     /** Ordem e nome das categorias na tela. */
     val CATEGORIES = linkedMapOf(
-        ALL to "✨ Todos", FAV to "❤️ Favoritos", "vivo3d" to "🌀 3D em tempo real", "anime" to "⛩️ Animes",
+        ALL to "✨ Todos", FAV to "❤️ Favoritos", MyPhotos.CAT to "📷 Minhas fotos", "vivo3d" to "🌀 3D em tempo real", "anime" to "⛩️ Animes",
         "games" to "🎮 Games", "filmes" to "🎬 Filmes", "carros" to "🚗 Carros", "baixos" to "🔥 Carros Baixos",
         "corrida" to "🏁 Corrida", "paisagem" to "🏔️ Paisagens", "cyberpunk" to "🌃 Cyberpunk", "espaco" to "🪐 Espaço",
         "fantasia" to "🐉 Fantasia", "animais" to "🐺 Animais", "oceano" to "🌊 Oceano", "abstrato" to "💎 Abstrato",
@@ -37,16 +38,19 @@ object Catalog {
 
     @Volatile private var cache: List<Wall>? = null
 
-    fun load(ctx: Context): List<Wall> = cache ?: parse(
+    fun load(ctx: Context): List<Wall> = cache ?: (MyPhotos.list(ctx) + parse(
         ctx.assets.open("catalog.json").bufferedReader().use { it.readText() }
-    ).also { cache = it }
+    )).also { cache = it }
+
+    fun reload() { cache = null }
 
     fun parse(json: String): List<Wall> {
         val a = JSONArray(json)
         return List(a.length()) {
             val o = a.getJSONObject(it)
             Wall(o.getString("id"), o.getString("cat"), o.getString("title"), o.optString("fx").split(" ").filter { it.isNotEmpty() },
-                o.optBoolean("scene"), o.optDouble("scale", 1.0).toFloat(), point(o, "light"), point(o, "spark"))
+                o.optBoolean("scene"), o.optDouble("scale", 1.0).toFloat(), point(o, "light"), point(o, "spark"),
+                o.optBoolean("mesh"), o.optString("photo"))
         }
     }
 

@@ -3,7 +3,6 @@ package com.fundovivo.app
 import android.app.Activity
 import android.content.Intent
 import android.graphics.Bitmap
-import android.graphics.BitmapFactory
 import android.graphics.Color
 import android.graphics.Outline
 import android.graphics.drawable.GradientDrawable
@@ -46,6 +45,7 @@ class MainActivity : Activity() {
         names.addView(label(getString(R.string.app_name), 26f, bold = true))
         count = label("", 13f, 0xFF9AA0B8.toInt()); names.addView(count)
         head.addView(names, LinearLayout.LayoutParams(0, -2, 1f))
+        head.addView(pill("📷 +", PINK, 16f) { addPhoto() }.apply { contentDescription = "Criar com a minha foto" }, LinearLayout.LayoutParams(-2, -2).apply { marginEnd = dp(8) })
         head.addView(pill("⚙️", CARD, 18f) { SettingsDialog.show(this, prefs) }.apply { contentDescription = "Ajustes" })
 
         val row = LinearLayout(this).apply { setPadding(dp(14), dp(6), dp(14), dp(10)) }
@@ -73,7 +73,9 @@ class MainActivity : Activity() {
         select(cat)
     }
 
-    override fun onResume() { super.onResume(); select(cat, false) }
+    private fun addPhoto() = startActivity(Intent(this, PhotoActivity::class.java))
+
+    override fun onResume() { super.onResume(); all = Catalog.load(this); select(cat, false) }
     override fun onSaveInstanceState(o: Bundle) { super.onSaveInstanceState(o); o.putString("cat", cat) }
     override fun onDestroy() { io.shutdownNow(); super.onDestroy() }
 
@@ -84,6 +86,8 @@ class MainActivity : Activity() {
         shown = list
         for ((id, v) in chips) (v.background as android.graphics.drawable.RippleDrawable).setDrawable(0, round(if (id == k) PINK else CARD, dp(26)))
         count.text = if (k == Catalog.ALL) "${all.size} papéis de parede 3D animados" else "${Catalog.CATEGORIES[k]!!.substringAfter(' ')} · ${list.size}"
+        empty.text = if (k == MyPhotos.CAT) "Escolha uma foto ou desenho do seu celular\ne ela vira um papel de parede 3D com efeitos.\n\n📷  Toque aqui para começar" else "Toque no coração de um papel de parede\npara guardá-lo aqui."
+        empty.setOnClickListener(if (k == MyPhotos.CAT) View.OnClickListener { addPhoto() } else null); empty.isClickable = k == MyPhotos.CAT
         empty.visibility = if (list.isEmpty()) View.VISIBLE else View.GONE
         if (changed || top) adapter.notifyDataSetChanged() else adapter.notifyItemRangeChanged(0, list.size, "fav")
         if (top) grid.scrollToPosition(0)
@@ -129,7 +133,7 @@ class MainActivity : Activity() {
         override fun onBindViewHolder(h: Cell, i: Int) {
             val w = shown[i]
             h.title.text = w.title
-            h.tag.text = if (w.scene) "3D AO VIVO" else "8K · 3D"
+            h.tag.text = if (w.scene) "3D AO VIVO" else if (w.dir != null) "SUA FOTO · 3D" else "8K · 3D"
             heart(h, w)
             h.fav.setOnClickListener { toggleFav(w); if (cat == Catalog.FAV) select(cat, false) else heart(h, w) }
             h.box.setOnClickListener {
@@ -139,7 +143,7 @@ class MainActivity : Activity() {
             val hit = thumbs.get(w.id)
             h.img.setImageBitmap(hit)
             if (hit == null) io.execute {
-                val b = runCatching { assets.open(w.thumb).use { BitmapFactory.decodeStream(it) } }.getOrNull() ?: return@execute
+                val b = runCatching { Assets.bitmap(this@MainActivity, w.thumb) }.getOrNull() ?: return@execute
                 thumbs.put(w.id, b)
                 runOnUiThread { if (h.img.tag == w.id) { h.img.alpha = 0f; h.img.setImageBitmap(b); h.img.animate().alpha(1f).setDuration(180) } }
             }

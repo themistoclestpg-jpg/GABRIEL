@@ -18,9 +18,12 @@ android {
         applicationId = "com.fundovivo.app"
         minSdk = 26
         targetSdk = 35
-        versionCode = 4
-        versionName = "1.2.1"
+        versionCode = 5
+        versionName = "1.3"
+        // celulares usam só ARM; -Pemu inclui o emulador de teste
+        ndk { abiFilters += listOf("arm64-v8a", "armeabi-v7a") + if (project.hasProperty("emu")) listOf("x86", "x86_64") else emptyList() }
     }
+    packaging { jniLibs.useLegacyPackaging = true }
     signingConfigs {
         if (ks.containsKey("storeFile")) create("release") {
             storeFile = rootProject.file(ks.getProperty("storeFile"))
@@ -33,7 +36,7 @@ android {
         release {
             isMinifyEnabled = true
             isShrinkResources = true
-            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"))
+            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
             signingConfig = signingConfigs.findByName("release") ?: signingConfigs.getByName("debug")
         }
     }
@@ -47,6 +50,7 @@ android {
 }
 
 dependencies {
+    implementation("com.microsoft.onnxruntime:onnxruntime-android:1.20.0")
     implementation("androidx.recyclerview:recyclerview:1.3.2")
     testImplementation("junit:junit:4.13.2")
     testImplementation("org.json:json:20240303")

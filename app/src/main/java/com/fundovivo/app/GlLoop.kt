@@ -103,7 +103,7 @@ class GlLoop(private val ctx: Context, private val wallId: () -> String) : Threa
                     val all = Catalog.load(ctx)
                     val id = wallId()
                     val wall = all.find { it.id == id } ?: all.first()
-                    try { r.show(wall, cw) } catch (e: Exception) { Log.e(WallRenderer.TAG, wall.id, e) }
+                    try { r.show(wall, cw) } catch (e: Exception) { Log.e(WallRenderer.TAG, wall.id, e) } catch (e: OutOfMemoryError) { Log.e(WallRenderer.TAG, wall.id, e) }
                     r.depthAmt = prefs.depth / 100f; r.fxAmt = prefs.fx / 100f; speed = prefs.speed / 100f
                     val eco = power.isPowerSaveMode
                     r.quality = if (eco) 0 else prefs.quality

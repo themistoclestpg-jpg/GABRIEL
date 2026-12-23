@@ -1,0 +1,1698 @@
+{
+ "m_neon": {
+  "yaw": 205,
+  "yawAmp": 14,
+  "yawSpd": 0.16,
+  "h": 1.35,
+  "dist": 9.3,
+  "fov": 44,
+  "ty": 0.85,
+  "spin": 0,
+  "move": 0,
+  "expo": 2.2,
+  "sun": [
+   0.4,
+   0.7,
+   0.5
+  ],
+  "sunCol": [
+   0,
+   0,
+   0
+  ],
+  "wet": 0.8,
+  "floor": [
+   0.05,
+   0.05,
+   0.06
+  ],
+  "bloom": 0.6,
+  "sat": 1.08,
+  "lo": [
+   0.88,
+   0.96,
+   1.14
+  ],
+  "hi": [
+   1.05,
+   1,
+   0.96
+  ],
+  "rot": 0,
+  "groundH": 1.6,
+  "bgLod": 1.0,
+  "bgGain": 0.42,
+  "rim": [
+   0,
+   0,
+   0
+  ],
+  "rimAmt": 0,
+  "glass": [
+   0.01,
+   0.011,
+   0.013
+  ],
+  "drop": 0,
+  "modelYaw": 180,
+  "bob": 0,
+  "ring": [
+   0,
+   0,
+   0
+  ],
+  "under": [
+   0,
+   0,
+   0
+  ],
+  "defs": "FLAKES",
+  "fx": "RAIN",
+  "mats": {
+   "Paint 1 Carmine": {
+    "base": [
+     0.42,
+     0.0,
+     0.012
+    ],
+    "rough": 0.25,
+    "coat": 1
+   },
+   "Paint 2 Carmine": {
+    "base": [
+     0.03,
+     0.03,
+     0.032
+    ],
+    "rough": 0.3,
+    "coat": 0.6
+   },
+   "Rim1": {
+    "base": [
+     0.5,
+     0.33,
+     0.12
+    ],
+    "metal": 1,
+    "rough": 0.28
+   },
+   "Rim2": {
+    "base": [
+     0.5,
+     0.33,
+     0.12
+    ],
+    "rough": 0.12
+   },
+   "Brake": {
+    "base": [
+     0.8,
+     0.35,
+     0
+    ]
+   }
+  },
+  "env": "shanghai_bund",
+  "bg": "shanghai_bund_bg",
+  "mesh": "carro"
+ },
+ "m_baixo": {
+  "yaw": -28,
+  "yawAmp": 14,
+  "yawSpd": 0.16,
+  "h": 1.35,
+  "dist": 9.3,
+  "fov": 44,
+  "ty": 0.85,
+  "spin": 0,
+  "move": 0,
+  "expo": 2.2,
+  "sun": [
+   0.4,
+   0.7,
+   0.5
+  ],
+  "sunCol": [
+   0,
+   0,
+   0
+  ],
+  "wet": 0.75,
+  "floor": [
+   0.05,
+   0.05,
+   0.06
+  ],
+  "bloom": 0.6,
+  "sat": 1.08,
+  "lo": [
+   0.95,
+   0.92,
+   1.14
+  ],
+  "hi": [
+   1,
+   1,
+   1
+  ],
+  "rot": 0,
+  "groundH": 1.6,
+  "bgLod": 1.3,
+  "bgGain": 0.42,
+  "rim": [
+   0.5,
+   0.1,
+   1.0
+  ],
+  "rimAmt": 0.5,
+  "glass": [
+   0.01,
+   0.011,
+   0.013
+  ],
+  "drop": 0.13,
+  "modelYaw": 0,
+  "bob": 0,
+  "ring": [
+   0,
+   0,
+   0
+  ],
+  "under": [
+   0.3,
+   0.02,
+   1.8
+  ],
+  "defs": "FLAKES",
+  "fx": "",
+  "mats": {
+   "Paint 1 Carmine": {
+    "base": [
+     0.3,
+     0.0,
+     0.6
+    ],
+    "rough": 0.25,
+    "coat": 1
+   },
+   "Paint 2 Carmine": {
+    "base": [
+     0.06,
+     0.01,
+     0.12
+    ],
+    "rough": 0.3,
+    "coat": 0.6
+   },
+   "Rim1": {
+    "base": [
+     0.55,
+     0.55,
+     0.6
+    ],
+    "metal": 1,
+    "rough": 0.28
+   },
+   "Rim2": {
+    "base": [
+     0.55,
+     0.55,
+     0.6
+    ],
+    "rough": 0.12
+   },
+   "Brake": {
+    "base": [
+     0.0,
+     0.5,
+     0.6
+    ]
+   }
+  },
+  "env": "shanghai_bund",
+  "bg": "shanghai_bund_bg",
+  "mesh": "carro"
+ },
+ "m_showroom": {
+  "yaw": 28,
+  "yawAmp": 14,
+  "yawSpd": 0.16,
+  "h": 1.35,
+  "dist": 9.3,
+  "fov": 44,
+  "ty": 0.85,
+  "spin": 0,
+  "move": 0,
+  "expo": 1.7,
+  "sun": [
+   0.4,
+   0.7,
+   0.5
+  ],
+  "sunCol": [
+   0,
+   0,
+   0
+  ],
+  "wet": 0.5,
+  "floor": [
+   0.018,
+   0.022,
+   0.032
+  ],
+  "bloom": 0.6,
+  "sat": 1.08,
+  "lo": [
+   1,
+   1,
+   1
+  ],
+  "hi": [
+   1,
+   1,
+   1
+  ],
+  "rot": 0,
+  "groundH": 1.6,
+  "bgLod": 3.0,
+  "bgGain": 0.03,
+  "rim": [
+   0.2,
+   0.6,
+   1.0
+  ],
+  "rimAmt": 0.5,
+  "glass": [
+   0.01,
+   0.011,
+   0.013
+  ],
+  "drop": 0.06,
+  "modelYaw": 0,
+  "bob": 0,
+  "ring": [
+   0.2,
+   0.6,
+   1.05
+  ],
+  "under": [
+   0,
+   0,
+   0
+  ],
+  "defs": "FLAKES,FL_MIRROR,RING",
+  "fx": "DUST",
+  "mats": {
+   "Paint 1 Carmine": {
+    "base": [
+     0.0,
+     0.13,
+     0.55
+    ],
+    "rough": 0.25,
+    "coat": 1
+   },
+   "Paint 2 Carmine": {
+    "base": [
+     0.03,
+     0.03,
+     0.032
+    ],
+    "rough": 0.3,
+    "coat": 0.6
+   },
+   "Rim1": {
+    "base": [
+     0.6,
+     0.6,
+     0.62
+    ],
+    "metal": 1,
+    "rough": 0.28
+   },
+   "Rim2": {
+    "base": [
+     0.6,
+     0.6,
+     0.62
+    ],
+    "rough": 0.12
+   }
+  },
+  "mesh": "carro",
+  "env": "studio_small_08"
+ },
+ "m_synth": {
+  "yaw": 10,
+  "yawAmp": 16,
+  "yawSpd": 0.16,
+  "h": 1.5,
+  "dist": 9.3,
+  "fov": 44,
+  "ty": 0.85,
+  "spin": 9,
+  "move": 9,
+  "expo": 1.5,
+  "sun": [
+   0.4,
+   0.7,
+   0.5
+  ],
+  "sunCol": [
+   0,
+   0,
+   0
+  ],
+  "wet": 0.5,
+  "floor": [
+   0.05,
+   0.05,
+   0.06
+  ],
+  "bloom": 0.6,
+  "sat": 1.08,
+  "lo": [
+   1,
+   1,
+   1
+  ],
+  "hi": [
+   1,
+   1,
+   1
+  ],
+  "rot": 0,
+  "groundH": 1.6,
+  "bgLod": 0.0,
+  "bgGain": 1.0,
+  "rim": [
+   0,
+   0,
+   0
+  ],
+  "rimAmt": 0,
+  "glass": [
+   0.01,
+   0.011,
+   0.013
+  ],
+  "drop": 0.07,
+  "modelYaw": 180,
+  "bob": 0,
+  "ring": [
+   0,
+   0,
+   0
+  ],
+  "under": [
+   0.0,
+   0.5,
+   0.8
+  ],
+  "defs": "FLAKES,BG_SYNTH,FL_SYNTH",
+  "fx": "",
+  "mats": {
+   "Paint 1 Carmine": {
+    "base": [
+     0.3,
+     0.31,
+     0.34
+    ],
+    "rough": 0.18,
+    "coat": 1
+   },
+   "Paint 2 Carmine": {
+    "base": [
+     0.03,
+     0.03,
+     0.032
+    ],
+    "rough": 0.3,
+    "coat": 0.6
+   },
+   "Rim1": {
+    "base": [
+     0.1,
+     0.5,
+     0.6
+    ],
+    "metal": 1,
+    "rough": 0.28
+   },
+   "Rim2": {
+    "base": [
+     0.1,
+     0.5,
+     0.6
+    ],
+    "rough": 0.12
+   }
+  },
+  "env": "synth",
+  "mesh": "carro"
+ },
+ "m_pista": {
+  "yaw": -32,
+  "yawAmp": 14,
+  "yawSpd": 0.16,
+  "h": 1.35,
+  "dist": 9.3,
+  "fov": 44,
+  "ty": 0.85,
+  "spin": 22,
+  "move": -22,
+  "expo": 1.5,
+  "sun": [
+   0.588,
+   0.1,
+   -0.808
+  ],
+  "sunCol": [
+   5,
+   2.8,
+   1.3
+  ],
+  "wet": 0.05,
+  "floor": [
+   0.05,
+   0.05,
+   0.06
+  ],
+  "bloom": 0.6,
+  "sat": 1.25,
+  "lo": [
+   0.9,
+   0.97,
+   1.12
+  ],
+  "hi": [
+   1.1,
+   1,
+   0.86
+  ],
+  "rot": 0,
+  "groundH": 1.6,
+  "bgLod": 0.0,
+  "bgGain": 0.2,
+  "rim": [
+   0,
+   0,
+   0
+  ],
+  "rimAmt": 0,
+  "glass": [
+   0.01,
+   0.011,
+   0.013
+  ],
+  "drop": 0.05,
+  "modelYaw": 0,
+  "bob": 0,
+  "ring": [
+   0,
+   0,
+   0
+  ],
+  "under": [
+   0,
+   0,
+   0
+  ],
+  "defs": "FLAKES,DRIVE",
+  "fx": "",
+  "mats": {
+   "Paint 1 Carmine": {
+    "base": [
+     0.85,
+     0.22,
+     0.0
+    ],
+    "rough": 0.25,
+    "coat": 1
+   },
+   "Paint 2 Carmine": {
+    "base": [
+     0.03,
+     0.03,
+     0.032
+    ],
+    "rough": 0.3,
+    "coat": 0.6
+   },
+   "Rim1": {
+    "base": [
+     0.05,
+     0.05,
+     0.05
+    ],
+    "metal": 1,
+    "rough": 0.28
+   },
+   "Rim2": {
+    "base": [
+     0.05,
+     0.05,
+     0.05
+    ],
+    "rough": 0.12
+   },
+   "Brake": {
+    "base": [
+     0.7,
+     0.6,
+     0
+    ]
+   }
+  },
+  "mesh": "carro",
+  "env": "zwartkops_straight_sunset",
+  "bg": "zwartkops_straight_sunset_bg"
+ },
+ "m_predio": {
+  "yaw": 108,
+  "yawAmp": 14,
+  "yawSpd": 0.16,
+  "h": 1.35,
+  "dist": 9.3,
+  "fov": 44,
+  "ty": 0.85,
+  "spin": 0,
+  "move": 0,
+  "expo": 1.0,
+  "sun": [
+   0.4,
+   0.7,
+   0.5
+  ],
+  "sunCol": [
+   0,
+   0,
+   0
+  ],
+  "wet": 0.5,
+  "floor": [
+   0.05,
+   0.05,
+   0.06
+  ],
+  "bloom": 0.6,
+  "sat": 1.08,
+  "lo": [
+   1,
+   1,
+   1
+  ],
+  "hi": [
+   1,
+   1,
+   1
+  ],
+  "rot": 0,
+  "groundH": 1.6,
+  "bgLod": 0.8,
+  "bgGain": 0.33,
+  "rim": [
+   0,
+   0,
+   0
+  ],
+  "rimAmt": 0,
+  "glass": [
+   0.01,
+   0.011,
+   0.013
+  ],
+  "drop": 0.08,
+  "modelYaw": 80,
+  "bob": 0,
+  "ring": [
+   0,
+   0,
+   0
+  ],
+  "under": [
+   1.4,
+   0.65,
+   0.1
+  ],
+  "defs": "FLAKES",
+  "fx": "",
+  "mats": {
+   "Paint 1 Carmine": {
+    "base": [
+     0.012,
+     0.012,
+     0.014
+    ],
+    "rough": 0.2,
+    "coat": 1
+   },
+   "Paint 2 Carmine": {
+    "base": [
+     0.02,
+     0.02,
+     0.02
+    ],
+    "rough": 0.3,
+    "coat": 0.6
+   },
+   "Rim1": {
+    "base": [
+     0.7,
+     0.45,
+     0.12
+    ],
+    "metal": 1,
+    "rough": 0.28
+   },
+   "Rim2": {
+    "base": [
+     0.7,
+     0.45,
+     0.12
+    ],
+    "rough": 0.12
+   },
+   "Brake": {
+    "base": [
+     0.7,
+     0.45,
+     0.05
+    ]
+   }
+  },
+  "mesh": "carro",
+  "env": "modern_buildings_night",
+  "bg": "modern_buildings_night_bg"
+ },
+ "m_rubi": {
+  "yaw": 0,
+  "yawAmp": 28,
+  "yawSpd": 0.16,
+  "h": 1.7,
+  "dist": 7.6,
+  "fov": 44,
+  "ty": 1.75,
+  "spin": 0,
+  "move": 0,
+  "expo": 1.3,
+  "sun": [
+   0.4,
+   0.7,
+   0.5
+  ],
+  "sunCol": [
+   0,
+   0,
+   0
+  ],
+  "wet": 0.5,
+  "floor": [
+   0.03,
+   0.008,
+   0.004
+  ],
+  "bloom": 0.6,
+  "sat": 1.08,
+  "lo": [
+   1,
+   1,
+   1
+  ],
+  "hi": [
+   1,
+   1,
+   1
+  ],
+  "rot": 0,
+  "groundH": 1.6,
+  "bgLod": 3.0,
+  "bgGain": 0.03,
+  "rim": [
+   0,
+   0,
+   0
+  ],
+  "rimAmt": 0,
+  "glass": [
+   0.01,
+   0.011,
+   0.013
+  ],
+  "drop": 0,
+  "modelYaw": 0,
+  "bob": 0,
+  "ring": [
+   1.5,
+   0.32,
+   0.04
+  ],
+  "under": [
+   0,
+   0,
+   0
+  ],
+  "defs": "FL_MIRROR,RING",
+  "fx": "EMBERS",
+  "mats": {
+   "lion_head": {
+    "base": [
+     0.75,
+     0.05,
+     0.01
+    ],
+    "rough": 0.04,
+    "kind": 2,
+    "tex": 0
+   }
+  },
+  "mesh": "leao",
+  "env": "the_sky_is_on_fire",
+  "lift": 1.5
+ },
+ "m_jade": {
+  "yaw": 30,
+  "yawAmp": 28,
+  "yawSpd": 0.16,
+  "h": 1.7,
+  "dist": 7.6,
+  "fov": 44,
+  "ty": 1.6,
+  "spin": 0,
+  "move": 0,
+  "expo": 1.4,
+  "sun": [
+   0.4,
+   0.7,
+   0.5
+  ],
+  "sunCol": [
+   0,
+   0,
+   0
+  ],
+  "wet": 0.5,
+  "floor": [
+   0.004,
+   0.03,
+   0.014
+  ],
+  "bloom": 0.6,
+  "sat": 1.08,
+  "lo": [
+   1,
+   1,
+   1
+  ],
+  "hi": [
+   1,
+   1,
+   1
+  ],
+  "rot": 0,
+  "groundH": 1.6,
+  "bgLod": 3.0,
+  "bgGain": 0.03,
+  "rim": [
+   0,
+   0,
+   0
+  ],
+  "rimAmt": 0,
+  "glass": [
+   0.01,
+   0.011,
+   0.013
+  ],
+  "drop": 0,
+  "modelYaw": 0,
+  "bob": 0,
+  "ring": [
+   0.05,
+   1.2,
+   0.5
+  ],
+  "under": [
+   0,
+   0,
+   0
+  ],
+  "defs": "FL_MIRROR,RING",
+  "fx": "DUST",
+  "mats": {
+   "horse_statue_01": {
+    "base": [
+     0.03,
+     0.62,
+     0.28
+    ],
+    "rough": 0.04,
+    "kind": 2,
+    "tex": 0
+   },
+   "horse_statue_01_base": {
+    "base": [
+     0.02,
+     0.02,
+     0.02
+    ],
+    "rough": 0.2,
+    "tex": 0
+   }
+  },
+  "mesh": "cavalo",
+  "env": "studio_small_08"
+ },
+ "m_gotica": {
+  "yaw": 0,
+  "yawAmp": 28,
+  "yawSpd": 0.16,
+  "h": 1.7,
+  "dist": 8.4,
+  "fov": 44,
+  "ty": 2.0,
+  "spin": 0,
+  "move": 0,
+  "expo": 1.1,
+  "sun": [
+   0.4,
+   0.7,
+   0.5
+  ],
+  "sunCol": [
+   0,
+   0,
+   0
+  ],
+  "wet": 0.75,
+  "floor": [
+   0.012,
+   0.006,
+   0.03
+  ],
+  "bloom": 0.6,
+  "sat": 1.08,
+  "lo": [
+   1,
+   1,
+   1
+  ],
+  "hi": [
+   1,
+   1,
+   1
+  ],
+  "rot": 0,
+  "groundH": 1.6,
+  "bgLod": 3.0,
+  "bgGain": 0.03,
+  "rim": [
+   0.5,
+   0.2,
+   1.6
+  ],
+  "rimAmt": 1.2,
+  "glass": [
+   0.01,
+   0.011,
+   0.013
+  ],
+  "drop": 0,
+  "modelYaw": 0,
+  "bob": 0,
+  "ring": [
+   0.5,
+   0.15,
+   1.5
+  ],
+  "under": [
+   0,
+   0,
+   0
+  ],
+  "defs": "FL_MIRROR,RING",
+  "fx": "RAIN",
+  "mats": {},
+  "mesh": "estatua",
+  "env": "neon_photostudio"
+ },
+ "m_tubarao": {
+  "yaw": 60,
+  "yawAmp": 28,
+  "yawSpd": 0.16,
+  "h": 1.7,
+  "dist": 9.6,
+  "fov": 44,
+  "ty": 1.6,
+  "spin": 0,
+  "move": 0,
+  "expo": 1.6,
+  "sun": [
+   0.4,
+   0.7,
+   0.5
+  ],
+  "sunCol": [
+   0,
+   0,
+   0
+  ],
+  "wet": 0.5,
+  "floor": [
+   0.004,
+   0.02,
+   0.04
+  ],
+  "bloom": 0.6,
+  "sat": 1.08,
+  "lo": [
+   1,
+   1,
+   1
+  ],
+  "hi": [
+   1,
+   1,
+   1
+  ],
+  "rot": 0,
+  "groundH": 1.6,
+  "bgLod": 3.0,
+  "bgGain": 0.03,
+  "rim": [
+   0.1,
+   0.6,
+   1.4
+  ],
+  "rimAmt": 0.8,
+  "glass": [
+   0.01,
+   0.011,
+   0.013
+  ],
+  "drop": 0,
+  "modelYaw": 0,
+  "bob": 0,
+  "ring": [
+   0.05,
+   0.7,
+   1.5
+  ],
+  "under": [
+   0,
+   0,
+   0
+  ],
+  "defs": "FL_MIRROR,RING",
+  "fx": "DUST",
+  "mats": {},
+  "mesh": "tubarao",
+  "env": "studio_small_08"
+ },
+ "m_cabeca": {
+  "yaw": 60,
+  "yawAmp": 28,
+  "yawSpd": 0.16,
+  "h": 1.7,
+  "dist": 7.6,
+  "fov": 44,
+  "ty": 1.7,
+  "spin": 0,
+  "move": 0,
+  "expo": 1.1,
+  "sun": [
+   0.4,
+   0.7,
+   0.5
+  ],
+  "sunCol": [
+   0,
+   0,
+   0
+  ],
+  "wet": 0.5,
+  "floor": [
+   0.03,
+   0.01,
+   0.02
+  ],
+  "bloom": 0.6,
+  "sat": 1.08,
+  "lo": [
+   1,
+   1,
+   1
+  ],
+  "hi": [
+   1,
+   1,
+   1
+  ],
+  "rot": 0,
+  "groundH": 1.6,
+  "bgLod": 3.0,
+  "bgGain": 0.03,
+  "rim": [
+   1.4,
+   0.5,
+   0.9
+  ],
+  "rimAmt": 1.0,
+  "glass": [
+   0.01,
+   0.011,
+   0.013
+  ],
+  "drop": 0,
+  "modelYaw": 0,
+  "bob": 0,
+  "ring": [
+   1.4,
+   0.5,
+   0.8
+  ],
+  "under": [
+   0,
+   0,
+   0
+  ],
+  "defs": "FL_MIRROR,RING",
+  "fx": "PETALS",
+  "mats": {},
+  "mesh": "cabeca",
+  "env": "neon_photostudio"
+ },
+ "m_katana": {
+  "yaw": 0,
+  "yawAmp": 28,
+  "yawSpd": 0.16,
+  "h": 1.7,
+  "dist": 7.4,
+  "fov": 44,
+  "ty": 2.0,
+  "spin": 0,
+  "move": 0,
+  "expo": 1.6,
+  "sun": [
+   0.4,
+   0.7,
+   0.5
+  ],
+  "sunCol": [
+   0,
+   0,
+   0
+  ],
+  "wet": 0.5,
+  "floor": [
+   0.03,
+   0.005,
+   0.01
+  ],
+  "bloom": 0.6,
+  "sat": 1.08,
+  "lo": [
+   1,
+   1,
+   1
+  ],
+  "hi": [
+   1,
+   1,
+   1
+  ],
+  "rot": 0,
+  "groundH": 1.6,
+  "bgLod": 3.0,
+  "bgGain": 0.03,
+  "rim": [
+   1.6,
+   0.5,
+   0.5
+  ],
+  "rimAmt": 0.5,
+  "glass": [
+   0.01,
+   0.011,
+   0.013
+  ],
+  "drop": 0,
+  "modelYaw": 95,
+  "bob": 0,
+  "ring": [
+   1.5,
+   0.1,
+   0.16
+  ],
+  "under": [
+   0,
+   0,
+   0
+  ],
+  "defs": "FL_MIRROR,RING",
+  "fx": "PETALS",
+  "mats": {},
+  "mesh": "katana",
+  "env": "the_sky_is_on_fire",
+  "lift": 2.1,
+  "spinY": 0.35
+ },
+ "m_navio": {
+  "yaw": -22,
+  "yawAmp": 16,
+  "yawSpd": 0.16,
+  "h": 1.6,
+  "dist": 21,
+  "fov": 42,
+  "ty": 4.2,
+  "spin": 0,
+  "move": 0,
+  "expo": 1.0,
+  "sun": [
+   0.777,
+   0.12,
+   -0.626
+  ],
+  "sunCol": [
+   4,
+   2.2,
+   1.0
+  ],
+  "wet": 0.5,
+  "floor": [
+   0.012,
+   0.035,
+   0.045
+  ],
+  "bloom": 0.6,
+  "sat": 1.3,
+  "lo": [
+   0.9,
+   0.96,
+   1.12
+  ],
+  "hi": [
+   1.1,
+   1,
+   0.84
+  ],
+  "rot": 0,
+  "groundH": 1.6,
+  "bgLod": 0.0,
+  "bgGain": 0.33,
+  "rim": [
+   0,
+   0,
+   0
+  ],
+  "rimAmt": 0,
+  "glass": [
+   0.01,
+   0.011,
+   0.013
+  ],
+  "drop": 0,
+  "modelYaw": 80,
+  "bob": 1,
+  "ring": [
+   0,
+   0,
+   0
+  ],
+  "under": [
+   0,
+   0,
+   0
+  ],
+  "defs": "FL_SEA",
+  "fx": "",
+  "mats": {},
+  "mesh": "navio",
+  "env": "belfast_sunset_puresky",
+  "bg": "belfast_sunset_puresky_bg",
+  "lift": -0.55
+ },
+ "m_leao": {
+  "yaw": 0,
+  "yawAmp": 28,
+  "yawSpd": 0.16,
+  "h": 1.7,
+  "dist": 7.6,
+  "fov": 44,
+  "ty": 1.75,
+  "spin": 0,
+  "move": 0,
+  "expo": 1.1,
+  "sun": [
+   0.4,
+   0.7,
+   0.5
+  ],
+  "sunCol": [
+   0,
+   0,
+   0
+  ],
+  "wet": 0.5,
+  "floor": [
+   0.03,
+   0.02,
+   0.006
+  ],
+  "bloom": 0.6,
+  "sat": 1.08,
+  "lo": [
+   1,
+   1,
+   1
+  ],
+  "hi": [
+   1,
+   1,
+   1
+  ],
+  "rot": 0,
+  "groundH": 1.6,
+  "bgLod": 3.0,
+  "bgGain": 0.03,
+  "rim": [
+   0,
+   0,
+   0
+  ],
+  "rimAmt": 0,
+  "glass": [
+   0.01,
+   0.011,
+   0.013
+  ],
+  "drop": 0,
+  "modelYaw": 0,
+  "bob": 0,
+  "ring": [
+   1.5,
+   0.75,
+   0.12
+  ],
+  "under": [
+   0,
+   0,
+   0
+  ],
+  "defs": "FL_MIRROR,RING",
+  "fx": "EMBERS",
+  "mats": {
+   "lion_head": {
+    "base": [
+     1.6,
+     1.05,
+     0.36
+    ],
+    "metal": 1,
+    "rough": 0.42
+   }
+  },
+  "mesh": "leao",
+  "env": "studio_small_08",
+  "lift": 1.5
+ },
+ "m_busto": {
+  "yaw": 0,
+  "yawAmp": 28,
+  "yawSpd": 0.16,
+  "h": 1.7,
+  "dist": 7.6,
+  "fov": 44,
+  "ty": 1.7,
+  "spin": 0,
+  "move": 0,
+  "expo": 1.1,
+  "sun": [
+   0.4,
+   0.7,
+   0.5
+  ],
+  "sunCol": [
+   0,
+   0,
+   0
+  ],
+  "wet": 0.5,
+  "floor": [
+   0.03,
+   0.006,
+   0.05
+  ],
+  "bloom": 0.6,
+  "sat": 1.08,
+  "lo": [
+   1,
+   1,
+   1
+  ],
+  "hi": [
+   1,
+   1,
+   1
+  ],
+  "rot": 0,
+  "groundH": 1.6,
+  "bgLod": 3.0,
+  "bgGain": 0.03,
+  "rim": [
+   1.6,
+   0.05,
+   1.3
+  ],
+  "rimAmt": 1.2,
+  "glass": [
+   0.01,
+   0.011,
+   0.013
+  ],
+  "drop": 0,
+  "modelYaw": 0,
+  "bob": 0,
+  "ring": [
+   1.3,
+   0.05,
+   1.0
+  ],
+  "under": [
+   0,
+   0,
+   0
+  ],
+  "defs": "FL_MIRROR,RING",
+  "fx": "DUST",
+  "mats": {},
+  "mesh": "busto",
+  "env": "neon_photostudio"
+ },
+ "m_touro": {
+  "yaw": 0,
+  "yawAmp": 28,
+  "yawSpd": 0.16,
+  "h": 1.7,
+  "dist": 7.6,
+  "fov": 44,
+  "ty": 1.7,
+  "spin": 0,
+  "move": 0,
+  "expo": 1.1,
+  "sun": [
+   0.4,
+   0.7,
+   0.5
+  ],
+  "sunCol": [
+   0,
+   0,
+   0
+  ],
+  "wet": 0.5,
+  "floor": [
+   0.03,
+   0.004,
+   0.004
+  ],
+  "bloom": 0.6,
+  "sat": 1.08,
+  "lo": [
+   1,
+   1,
+   1
+  ],
+  "hi": [
+   1,
+   1,
+   1
+  ],
+  "rot": 0,
+  "groundH": 1.6,
+  "bgLod": 3.0,
+  "bgGain": 0.03,
+  "rim": [
+   1.5,
+   0.05,
+   0.03
+  ],
+  "rimAmt": 0.9,
+  "glass": [
+   0.01,
+   0.011,
+   0.013
+  ],
+  "drop": 0,
+  "modelYaw": 0,
+  "bob": 0,
+  "ring": [
+   1.6,
+   0.04,
+   0.03
+  ],
+  "under": [
+   0,
+   0,
+   0
+  ],
+  "defs": "FL_MIRROR,RING",
+  "fx": "EMBERS",
+  "mats": {
+   "bull_head": {
+    "base": [
+     1.4,
+     1.4,
+     1.5
+    ],
+    "metal": 1,
+    "rough": 0.3
+   }
+  },
+  "mesh": "touro",
+  "env": "neon_photostudio",
+  "lift": 1.5
+ },
+ "m_cavalo": {
+  "yaw": -62,
+  "yawAmp": 18,
+  "yawSpd": 0.16,
+  "h": 1.5,
+  "dist": 8.2,
+  "fov": 44,
+  "ty": 1.6,
+  "spin": 0,
+  "move": 0,
+  "expo": 1.0,
+  "sun": [
+   0.4,
+   0.7,
+   0.5
+  ],
+  "sunCol": [
+   0,
+   0,
+   0
+  ],
+  "wet": 0.5,
+  "floor": [
+   0.01,
+   0.012,
+   0.02
+  ],
+  "bloom": 0.6,
+  "sat": 1.3,
+  "lo": [
+   1,
+   1,
+   1
+  ],
+  "hi": [
+   1.1,
+   1,
+   0.88
+  ],
+  "rot": 0,
+  "groundH": 1.6,
+  "bgLod": 1.2,
+  "bgGain": 0.3,
+  "rim": [
+   1.7,
+   0.7,
+   0.25
+  ],
+  "rimAmt": 0.6,
+  "glass": [
+   0.01,
+   0.011,
+   0.013
+  ],
+  "drop": 0,
+  "modelYaw": -60,
+  "bob": 0,
+  "ring": [
+   0,
+   0,
+   0
+  ],
+  "under": [
+   0,
+   0,
+   0
+  ],
+  "defs": "FL_WATER",
+  "fx": "",
+  "mats": {},
+  "env": "the_sky_is_on_fire",
+  "bg": "the_sky_is_on_fire_bg",
+  "mesh": "cavalo"
+ },
+ "m_boombox": {
+  "yaw": 0,
+  "yawAmp": 22,
+  "yawSpd": 0.16,
+  "h": 1.6,
+  "dist": 9,
+  "fov": 44,
+  "ty": 1.7,
+  "spin": 0,
+  "move": 0,
+  "expo": 1.5,
+  "sun": [
+   0.4,
+   0.5,
+   0.8
+  ],
+  "sunCol": [
+   3,
+   2.2,
+   2.6
+  ],
+  "wet": 0.5,
+  "floor": [
+   0.05,
+   0.05,
+   0.06
+  ],
+  "bloom": 0.6,
+  "sat": 1.08,
+  "lo": [
+   1,
+   1,
+   1
+  ],
+  "hi": [
+   1,
+   1,
+   1
+  ],
+  "rot": 0,
+  "groundH": 1.6,
+  "bgLod": 0.0,
+  "bgGain": 1.0,
+  "rim": [
+   0,
+   0,
+   0
+  ],
+  "rimAmt": 0,
+  "glass": [
+   0.01,
+   0.011,
+   0.013
+  ],
+  "drop": 0,
+  "modelYaw": 0,
+  "bob": 0.4,
+  "ring": [
+   0,
+   0,
+   0
+  ],
+  "under": [
+   0,
+   0,
+   0
+  ],
+  "defs": "BG_SYNTH,FL_SYNTH",
+  "fx": "",
+  "mats": {},
+  "env": "synth",
+  "mesh": "boombox",
+  "lift": 0.35
+ },
+ "m_console": {
+  "yaw": 0,
+  "yawAmp": 28,
+  "yawSpd": 0.16,
+  "h": 2.6,
+  "dist": 8.6,
+  "fov": 44,
+  "ty": 1.5,
+  "spin": 0,
+  "move": 0,
+  "expo": 2.0,
+  "sun": [
+   0.4,
+   0.7,
+   0.5
+  ],
+  "sunCol": [
+   0,
+   0,
+   0
+  ],
+  "wet": 0.5,
+  "floor": [
+   0.005,
+   0.03,
+   0.01
+  ],
+  "bloom": 0.6,
+  "sat": 1.08,
+  "lo": [
+   1,
+   1,
+   1
+  ],
+  "hi": [
+   1,
+   1,
+   1
+  ],
+  "rot": 0,
+  "groundH": 1.6,
+  "bgLod": 3.0,
+  "bgGain": 0.03,
+  "rim": [
+   0.1,
+   1.2,
+   0.4
+  ],
+  "rimAmt": 0.8,
+  "glass": [
+   0.01,
+   0.011,
+   0.013
+  ],
+  "drop": 0,
+  "modelYaw": 0,
+  "bob": 0.5,
+  "ring": [
+   0.2,
+   1.3,
+   0.35
+  ],
+  "under": [
+   0,
+   0,
+   0
+  ],
+  "defs": "FL_MIRROR,RING",
+  "fx": "DUST",
+  "mats": {},
+  "mesh": "console",
+  "env": "neon_photostudio",
+  "lift": 0.9
+ }
+}

@@ -4,6 +4,17 @@
 uniform sampler2D uImg;
 uniform sampler2D uDep;
 uniform float uAspect; // largura/altura da imagem
+#if defined(FX_AURA_GOLD)
+#define AURA vec3(1.,.62,.10)
+#elif defined(FX_AURA_BLUE)
+#define AURA vec3(.12,.50,1.)
+#elif defined(FX_AURA_RED)
+#define AURA vec3(1.,.10,.05)
+#elif defined(FX_AURA_PURPLE)
+#define AURA vec3(.62,.12,1.)
+#elif defined(FX_AURA_GREEN)
+#define AURA vec3(.10,1.,.45)
+#endif
 #ifndef LIGHT
 #define LIGHT vec2(.5,.7)
 #endif
@@ -141,6 +152,17 @@ void main(){
   float ds=abs(p.x-x);float x2=x+(.78-y)*(.5-h11(k+5.))*1.6;float d2=abs(p.x-x2-(n2(vec2(y*30.,k+4.))-.5)*.04)+step(.78,y);
   c+=(vec3(.85,.9,1.)*(smoothstep(.0045,.001,ds)+.6*smoothstep(.0025,.0006,d2)*smoothstep(.5,.75,y))+vec3(.35,.45,1.)*.010/(ds+.012)*.55)*far*min(fl,1.)*1.6*uFxAmt;
   c+=c*vec3(.75,.88,1.25)*fl*(1.1-d*.5)*uFxAmt+vec3(.05,.07,.12)*fl*(1.-d)*uFxAmt;}
+#endif
+
+#ifdef AURA // energia que sobe em volta do personagem
+ {float j=h21(FC+fract(T)*31.),b=0.,near=0.;float wob=n2(vec2(q.x*7.,q.y*4.-T*1.7))-.5,wob2=n2(vec2(q.x*19.,q.y*9.-T*3.1))-.5;
+  for(int i=0;i<14;i++){float k=(float(i)+.5+j*.6)/14.;vec2 o=vec2((wob*.20+wob2*.08)*k,-k*.23);float m=smoothstep(.38,.62,dep(p+o));m+=smoothstep(.38,.62,dep(p+o+vec2(.034*(1.-k*.6),.01)))+smoothstep(.38,.62,dep(p+o-vec2(.034*(1.-k*.6),-.01)));m/=3.;b+=m*(1.-k)/7.;near+=m*exp(-k*9.)*.21;}
+  float bk=1.-smoothstep(.40,.60,d);near=min(near,1.);float tg=fbm(vec2(q.x*15.+wob*3.,q.y*5.5-T*2.6));float fl2=b*smoothstep(.30,.85,tg+b*.55);fl2*=fl2*1.5;float pl=.82+.18*sin(T*9.)*sin(T*5.3);
+  vec3 a=AURA*(fl2*1.5+near*near*.35)+vec3(1.,.95,.82)*pow(fl2,2.2)*.8;a=a/(1.+.35*lum(a));c+=a*bk*pl*uFxAmt*(1.-c*.55);
+  float rim=smoothstep(.0,.35,d-min(min(dep(p+vec2(.014,0)),dep(p-vec2(.014,0))),dep(p+vec2(0,.010))))*(1.-bk);c+=(AURA*.75+.06)*rim*(.4+.8*tg)*pl*uFxAmt;c+=c*AURA*(1.-bk)*.16*pl*uFxAmt;
+  // faíscas de eletricidade coladas ao corpo
+  float el=abs(n2(q*vec2(11.,15.)+vec2(floor(T*13.)*3.7,-T))-.5);c+=(AURA*.6+.55)*smoothstep(.018,.0,el)*near*step(.62,h11(floor(T*13.)))*.9*uFxAmt;
+  vec2 id,lo;for(int i=0;i<3;i++){float s=float(i)*7.7+2.;float r=dots(q+vec2(sin(q.y*9.+T+s)*.02,0.),mix(20.,9.,float(i)*.5),-.42,.15,.085,0.,.4,s,id,lo);c+=(AURA*1.4+.3)*r*uFxAmt*.9;}}
 #endif
 
  // ---- clima ----

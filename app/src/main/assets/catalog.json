@@ -20,11 +20,11 @@
 ]
 },
 {
-"id": "s_showroom",
+"id": "m_neon",
 "cat": "vivo3d",
-"title": "Showroom 3D",
+"title": "Supercarro em Xangai",
 "scene": true,
-"scale": 0.62
+"mesh": true
 },
 {
 "id": "game_cavaleiro",
@@ -47,14 +47,11 @@
 ]
 },
 {
-"id": "baixo_hatch",
+"id": "m_baixo",
 "cat": "baixos",
-"title": "Hatch na Fixa",
-"fx": "rays dust shine",
-"light": [
-0.0,
-0.625
-]
+"title": "Rebaixado Neon Roxo",
+"scene": true,
+"mesh": true
 },
 {
 "id": "pais_montanha",
@@ -157,11 +154,11 @@
 ]
 },
 {
-"id": "s_retro",
+"id": "s_buraco",
 "cat": "vivo3d",
-"title": "Estrada Synthwave",
+"title": "Buraco Negro",
 "scene": true,
-"scale": 0.8
+"scale": 0.75
 },
 {
 "id": "game_espacial",
@@ -184,13 +181,13 @@
 ]
 },
 {
-"id": "baixo_sedan",
+"id": "baixo_hatch",
 "cat": "baixos",
-"title": "Sedã no Chão",
-"fx": "rain neon shine lens",
+"title": "Hatch na Fixa",
+"fx": "rays dust shine",
 "light": [
-0.598,
-0.838
+0.0,
+0.625
 ]
 },
 {
@@ -302,11 +299,11 @@
 ]
 },
 {
-"id": "s_buraco",
+"id": "m_rubi",
 "cat": "vivo3d",
-"title": "Buraco Negro",
+"title": "Leão de Rubi",
 "scene": true,
-"scale": 0.62
+"mesh": true
 },
 {
 "id": "game_pixel",
@@ -329,13 +326,13 @@
 ]
 },
 {
-"id": "baixo_besouro",
+"id": "baixo_sedan",
 "cat": "baixos",
-"title": "Besouro Rebaixado",
-"fx": "rays dust shine sway",
+"title": "Sedã no Chão",
+"fx": "rain neon shine lens",
 "light": [
-0.848,
-0.779
+0.598,
+0.838
 ]
 },
 {
@@ -439,11 +436,11 @@
 ]
 },
 {
-"id": "s_cidade",
+"id": "m_showroom",
 "cat": "vivo3d",
-"title": "Voo na Cidade Neon",
+"title": "Showroom Neon",
 "scene": true,
-"scale": 0.85
+"mesh": true
 },
 {
 "id": "game_arcade",
@@ -466,13 +463,13 @@
 ]
 },
 {
-"id": "baixo_lowrider",
+"id": "baixo_besouro",
 "cat": "baixos",
-"title": "Lowrider Candy",
-"fx": "rays dust shine sky",
+"title": "Besouro Rebaixado",
+"fx": "rays dust shine sway",
 "light": [
-0.9,
-0.9
+0.848,
+0.779
 ]
 },
 {
@@ -576,11 +573,11 @@
 ]
 },
 {
-"id": "s_sakura",
+"id": "s_cidade",
 "cat": "vivo3d",
-"title": "Lago das Cerejeiras",
+"title": "Voo na Cidade Neon",
 "scene": true,
-"scale": 0.8
+"scale": 0.85
 },
 {
 "id": "game_chefe",
@@ -603,13 +600,13 @@
 ]
 },
 {
-"id": "baixo_picape",
+"id": "baixo_lowrider",
 "cat": "baixos",
-"title": "Picape Hot Rod",
-"fx": "leaves shine dust sky",
+"title": "Lowrider Candy",
+"fx": "rays dust shine sky",
 "light": [
 0.9,
-0.95
+0.9
 ]
 },
 {
@@ -677,11 +674,11 @@
 ]
 },
 {
-"id": "s_blocos",
+"id": "m_katana",
 "cat": "vivo3d",
-"title": "Mundo de Blocos",
+"title": "Katana da Lua Vermelha",
 "scene": true,
-"scale": 0.62
+"mesh": true
 },
 {
 "id": "game_controle",
@@ -704,13 +701,13 @@
 ]
 },
 {
-"id": "baixo_perua",
+"id": "baixo_picape",
 "cat": "baixos",
-"title": "Perua de Praia",
-"fx": "rays dust shine",
+"title": "Picape Hot Rod",
+"fx": "leaves shine dust sky",
 "light": [
-0.831,
-0.78
+0.9,
+0.95
 ]
 },
 {
@@ -754,11 +751,11 @@
 ]
 },
 {
-"id": "s_tunel",
+"id": "m_synth",
 "cat": "vivo3d",
-"title": "Túnel Hiperespaço",
+"title": "Estrada Synthwave",
 "scene": true,
-"scale": 0.9
+"mesh": true
 },
 {
 "id": "game_mundo",
@@ -781,13 +778,13 @@
 ]
 },
 {
-"id": "baixo_rosa",
+"id": "baixo_perua",
 "cat": "baixos",
-"title": "Rosa Neon",
-"fx": "rain neon lens shine",
+"title": "Perua de Praia",
+"fx": "rays dust shine",
 "light": [
-0.046,
-0.839
+0.831,
+0.78
 ]
 },
 {
@@ -811,11 +808,11 @@
 ]
 },
 {
-"id": "s_metal",
+"id": "m_leao",
 "cat": "vivo3d",
-"title": "Metal Líquido",
+"title": "Leão de Ouro",
 "scene": true,
-"scale": 0.8
+"mesh": true
 },
 {
 "id": "game_battle",
@@ -838,13 +835,13 @@
 ]
 },
 {
-"id": "baixo_verde",
+"id": "baixo_rosa",
 "cat": "baixos",
-"title": "Clássico Esmeralda",
-"fx": "neon dust shine rays",
+"title": "Rosa Neon",
+"fx": "rain neon lens shine",
 "light": [
-0.0,
-0.602
+0.046,
+0.839
 ]
 },
 {
@@ -858,11 +855,28 @@
 ]
 },
 {
-"id": "s_oceano",
+"id": "s_galaxia",
 "cat": "vivo3d",
-"title": "Oceano ao Pôr do Sol",
+"title": "Galáxia Espiral",
 "scene": true,
-"scale": 0.75
+"scale": 0.7
+},
+{
+"id": "baixo_verde",
+"cat": "baixos",
+"title": "Clássico Esmeralda",
+"fx": "neon dust shine rays",
+"light": [
+0.0,
+0.602
+]
+},
+{
+"id": "m_pista",
+"cat": "vivo3d",
+"title": "Pista ao Amanhecer",
+"scene": true,
+"mesh": true
 },
 {
 "id": "baixo_grafite",
@@ -875,11 +889,11 @@
 ]
 },
 {
-"id": "s_planeta",
+"id": "m_navio",
 "cat": "vivo3d",
-"title": "Planeta dos Anéis",
+"title": "Navio Pirata no Mar",
 "scene": true,
-"scale": 0.85
+"mesh": true
 },
 {
 "id": "baixo_encontro",
@@ -892,38 +906,144 @@
 ]
 },
 {
-"id": "s_aurora",
+"id": "s_sakura",
 "cat": "vivo3d",
-"title": "Aurora Viva",
+"title": "Lago das Cerejeiras",
 "scene": true,
-"scale": 0.7
+"scale": 0.85
 },
 {
-"id": "s_galaxia",
+"id": "m_touro",
 "cat": "vivo3d",
-"title": "Galáxia Espiral",
+"title": "Touro de Aço",
 "scene": true,
-"scale": 0.65
+"mesh": true
 },
 {
-"id": "s_fractal",
+"id": "m_predio",
 "cat": "vivo3d",
-"title": "Labirinto Infinito",
+"title": "Noite de Gala",
 "scene": true,
-"scale": 0.62
+"mesh": true
 },
 {
-"id": "s_hex",
+"id": "s_planeta",
 "cat": "vivo3d",
-"title": "Colmeia de Metal",
+"title": "Planeta dos Anéis",
 "scene": true,
-"scale": 0.68
+"scale": 0.85
+},
+{
+"id": "m_jade",
+"cat": "vivo3d",
+"title": "Corcel de Jade",
+"scene": true,
+"mesh": true
+},
+{
+"id": "m_gotica",
+"cat": "vivo3d",
+"title": "Rainha Acorrentada",
+"scene": true,
+"mesh": true
 },
 {
 "id": "s_vidro",
 "cat": "vivo3d",
 "title": "Chuva na Janela",
 "scene": true,
+"scale": 0.85,
+"photo": "env/shanghai_bund_bg.webp"
+},
+{
+"id": "m_boombox",
+"cat": "vivo3d",
+"title": "Boombox Retrô",
+"scene": true,
+"mesh": true
+},
+{
+"id": "s_metal",
+"cat": "vivo3d",
+"title": "Metal Líquido",
+"scene": true,
 "scale": 0.85
+},
+{
+"id": "m_cavalo",
+"cat": "vivo3d",
+"title": "Cavalo ao Pôr do Sol",
+"scene": true,
+"mesh": true
+},
+{
+"id": "s_hex",
+"cat": "vivo3d",
+"title": "Colmeia de Metal",
+"scene": true,
+"scale": 0.75
+},
+{
+"id": "m_busto",
+"cat": "vivo3d",
+"title": "Mármore e Neon",
+"scene": true,
+"mesh": true
+},
+{
+"id": "s_aurora",
+"cat": "vivo3d",
+"title": "Aurora Viva",
+"scene": true,
+"scale": 0.75
+},
+{
+"id": "s_fractal",
+"cat": "vivo3d",
+"title": "Labirinto Infinito",
+"scene": true,
+"scale": 0.7
+},
+{
+"id": "m_tubarao",
+"cat": "vivo3d",
+"title": "Tubarão de Bronze",
+"scene": true,
+"mesh": true
+},
+{
+"id": "m_cabeca",
+"cat": "vivo3d",
+"title": "Cavalo de Bronze",
+"scene": true,
+"mesh": true
+},
+{
+"id": "m_console",
+"cat": "vivo3d",
+"title": "Console Flutuante",
+"scene": true,
+"mesh": true
+},
+{
+"id": "s_oceano",
+"cat": "vivo3d",
+"title": "Oceano ao Pôr do Sol",
+"scene": true,
+"scale": 0.8
+},
+{
+"id": "s_blocos",
+"cat": "vivo3d",
+"title": "Mundo de Blocos",
+"scene": true,
+"scale": 0.7
+},
+{
+"id": "s_tunel",
+"cat": "vivo3d",
+"title": "Túnel Hiperespaço",
+"scene": true,
+"scale": 0.9
 }
 ]

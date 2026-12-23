@@ -48,6 +48,8 @@ object SettingsDialog {
         choice("Trocar papel de parede sozinho", SHUFFLE, p.shuffle) { p.shuffle = it; p.lastShuffle = System.currentTimeMillis() }
         box.addView(a.label("A troca usa seus favoritos quando há dois ou mais. No modo de economia de bateria do celular, a animação usa a qualidade mais leve.", 13f, 0xFF9AA0B8.toInt()),
             LinearLayout.LayoutParams(-1, -2).apply { topMargin = a.dp(10) })
+        box.addView(a.label("Créditos: carro 3D “Car Concept” de Eric Chadwick, © 2024 Darmstadt Graphics Group GmbH (CC BY 4.0, adaptado); demais modelos e ambientes de Poly Haven (CC0); profundidade por Depth Anything V2 Small (Apache 2.0). Suas fotos ficam só neste celular.", 12f, 0xFF7A8098.toInt()),
+            LinearLayout.LayoutParams(-1, -2).apply { topMargin = a.dp(14) })
         AlertDialog.Builder(a, android.R.style.Theme_Material_Dialog_Alert)
             .setTitle("Ajustes").setView(ScrollView(a).apply { addView(box) }).setPositiveButton("Pronto", null).show()
     }

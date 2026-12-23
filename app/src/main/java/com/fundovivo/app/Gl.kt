@@ -65,35 +65,69 @@ class Egl {
     }
 }
 
-/** Alvo de desenho fora da tela. */
-class Target(val w: Int, val h: Int) {
+/** Alvo de desenho fora da tela, com níveis de desfoque (mip) e profundidade opcionais. */
+class Target(val w: Int, val h: Int, levels: Int = 1, depth: Boolean = false) {
     val tex: Int
     val fbo: Int
+    private var rb = 0
 
     init {
         val t = IntArray(1)
         GLES30.glGenTextures(1, t, 0); tex = t[0]
         GLES30.glBindTexture(GLES30.GL_TEXTURE_2D, tex)
-        GLES30.glTexStorage2D(GLES30.GL_TEXTURE_2D, 1, GLES30.GL_RGBA8, w, h)
-        for (p in intArrayOf(GLES30.GL_TEXTURE_MIN_FILTER, GLES30.GL_TEXTURE_MAG_FILTER))
-            GLES30.glTexParameteri(GLES30.GL_TEXTURE_2D, p, GLES30.GL_LINEAR)
+        var n = 1
+        while (n < levels && maxOf(w, h) shr n > 0) n++
+        GLES30.glTexStorage2D(GLES30.GL_TEXTURE_2D, n, GLES30.GL_RGBA8, w, h)
+        GLES30.glTexParameteri(GLES30.GL_TEXTURE_2D, GLES30.GL_TEXTURE_MIN_FILTER, if (n > 1) GLES30.GL_LINEAR_MIPMAP_LINEAR else GLES30.GL_LINEAR)
+        GLES30.glTexParameteri(GLES30.GL_TEXTURE_2D, GLES30.GL_TEXTURE_MAG_FILTER, GLES30.GL_LINEAR)
+        for (p in intArrayOf(GLES30.GL_TEXTURE_WRAP_S, GLES30.GL_TEXTURE_WRAP_T))
+            GLES30.glTexParameteri(GLES30.GL_TEXTURE_2D, p, GLES30.GL_CLAMP_TO_EDGE)
         GLES30.glGenFramebuffers(1, t, 0); fbo = t[0]
         GLES30.glBindFramebuffer(GLES30.GL_FRAMEBUFFER, fbo)
         GLES30.glFramebufferTexture2D(GLES30.GL_FRAMEBUFFER, GLES30.GL_COLOR_ATTACHMENT0, GLES30.GL_TEXTURE_2D, tex, 0)
+        if (depth) rb = renderbuffer(GLES30.GL_DEPTH_COMPONENT24, w, h, 0, GLES30.GL_DEPTH_ATTACHMENT)
     }
 
     fun free() {
         GLES30.glDeleteTextures(1, intArrayOf(tex), 0)
         GLES30.glDeleteFramebuffers(1, intArrayOf(fbo), 0)
+        if (rb != 0) GLES30.glDeleteRenderbuffers(1, intArrayOf(rb), 0)
     }
 }
 
-class Program(frag: String) {
+/** Alvo com suavização de bordas 4x (cor + profundidade). */
+class MultiTarget(val w: Int, val h: Int) {
+    val fbo: Int
+    private val rb = IntArray(2)
+
+    init {
+        val t = IntArray(1)
+        GLES30.glGenFramebuffers(1, t, 0); fbo = t[0]
+        GLES30.glBindFramebuffer(GLES30.GL_FRAMEBUFFER, fbo)
+        rb[0] = renderbuffer(GLES30.GL_RGBA8, w, h, 4, GLES30.GL_COLOR_ATTACHMENT0)
+        rb[1] = renderbuffer(GLES30.GL_DEPTH_COMPONENT24, w, h, 4, GLES30.GL_DEPTH_ATTACHMENT)
+        val s = GLES30.glCheckFramebufferStatus(GLES30.GL_FRAMEBUFFER)
+        check(s == GLES30.GL_FRAMEBUFFER_COMPLETE) { "framebuffer 0x" + Integer.toHexString(s) }
+    }
+
+    fun free() { GLES30.glDeleteFramebuffers(1, intArrayOf(fbo), 0); GLES30.glDeleteRenderbuffers(2, rb, 0) }
+}
+
+private fun renderbuffer(format: Int, w: Int, h: Int, samples: Int, at: Int): Int {
+    val r = IntArray(1)
+    GLES30.glGenRenderbuffers(1, r, 0)
+    GLES30.glBindRenderbuffer(GLES30.GL_RENDERBUFFER, r[0])
+    GLES30.glRenderbufferStorageMultisample(GLES30.GL_RENDERBUFFER, samples, format, w, h)
+    GLES30.glFramebufferRenderbuffer(GLES30.GL_FRAMEBUFFER, at, GLES30.GL_RENDERBUFFER, r[0])
+    return r[0]
+}
+
+class Program(frag: String, vert: String = VERT) {
     val id: Int
     private val locs = HashMap<String, Int>()
 
     init {
-        val v = compile(GLES30.GL_VERTEX_SHADER, VERT)
+        val v = compile(GLES30.GL_VERTEX_SHADER, vert)
         val f = compile(GLES30.GL_FRAGMENT_SHADER, frag)
         id = GLES30.glCreateProgram()
         GLES30.glAttachShader(id, v); GLES30.glAttachShader(id, f); GLES30.glLinkProgram(id)

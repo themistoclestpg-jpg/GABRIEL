@@ -11,9 +11,36 @@ class CatalogTest {
 
     @Test fun todosOsArquivosExistem() {
         for (w in all) {
-            val need = if (w.scene) listOf(w.shader, w.thumb) else listOf(w.image, w.depth, w.thumb)
+            val need = if (w.mesh) listOf(w.thumb) + meshFiles(w.id) else if (w.scene) listOf(w.shader, w.thumb) + listOf(w.photo).filter { it.isNotEmpty() } else listOf(w.image, w.depth, w.thumb)
             for (f in need) assertTrue("falta $f", File(assets, f).length() > 0)
         }
+    }
+
+    private val scenes = org.json.JSONObject(File(assets, "scenes3d.json").readText())
+
+    private fun meshFiles(id: String): List<String> {
+        val c = scenes.getJSONObject(id)
+        val f = File(assets, "mesh/${c.getString("mesh")}.mesh").readBytes()
+        val b = java.nio.ByteBuffer.wrap(f).order(java.nio.ByteOrder.LITTLE_ENDIAN)
+        val m = org.json.JSONObject(String(f, 4, b.getInt(0)))
+        val tri = m.getInt("opaque") + m.getInt("glass")
+        assertEquals(id, 4 + b.getInt(0) + m.getInt("verts") * 24 + tri * 4 + 128 * 128, f.size)
+        assertTrue(id, m.getJSONArray("mats").length() <= 24)   // tamanho dos vetores no shader
+        for (k in c.getJSONObject("mats").keys()) assertTrue("$id: material $k", m.getJSONArray("mats").let { a -> (0 until a.length()).any { a.getJSONObject(it).getString("name") == k } })
+        val tex = m.getJSONArray("tex").let { a -> (0 until a.length()).flatMap { i -> List(3) { a.getJSONArray(i).getString(it) } } }.filter { it.isNotEmpty() }
+        return listOf("env/${c.getString("env")}.webp") + listOf(c.optString("bg")).filter { it.isNotEmpty() }.map { "env/$it.webp" } + tex.map { "mesh/$it" }
+    }
+
+    @Test fun minhasFotos() {
+        val src = File(assets, "shaders/image.frag").readText()
+        for (f in MyPhotos.EFFECTS.values.flatMap { it.split(" ") }) assertTrue(f, src.contains("FX_${f.uppercase()}"))
+        val d = MyPhotos.normalize(MyPhotos.Depth(20, 10, FloatArray(200) { 5f + it }))
+        assertEquals(0f, d.v.first(), 1e-6f); assertEquals(1f, d.v.last(), 1e-6f); assertEquals(.5f, d.v[100], .02f)
+        val g = MyPhotos.guess()
+        assertTrue(g.v[80 * 90 + 45] > g.v[80 * 90 + 2])   // centro mais perto que a borda
+        val w = Wall("foto_1", MyPhotos.CAT, "Minha foto 1", listOf("aura_gold"), false, 1f, .5 to .5, dir = "/x/foto_1")
+        assertEquals("/x/foto_1/depth.webp", w.depth)
+        assertEquals("#define FX_AURA_GOLD\n#define LIGHT vec2(0.5000,0.5000)\n", w.defines)
     }
 
     @Test fun catalogoCoerente() {
@@ -21,7 +48,7 @@ class CatalogTest {
         for (w in all) {
             assertTrue(w.cat, w.cat in Catalog.CATEGORIES)
         }
-        for (c in Catalog.CATEGORIES.keys - Catalog.ALL - Catalog.FAV) assertTrue("categoria vazia: $c", all.any { it.cat == c })
+        for (c in Catalog.CATEGORIES.keys - Catalog.ALL - Catalog.FAV - MyPhotos.CAT) assertTrue("categoria vazia: $c", all.any { it.cat == c })
     }
 
     /** Cada efeito pedido tem de existir no shader; faísca exige o ponto de origem. */

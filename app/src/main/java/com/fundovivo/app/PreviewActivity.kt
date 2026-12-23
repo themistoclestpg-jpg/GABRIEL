@@ -32,6 +32,7 @@ class PreviewActivity : Activity() {
     private lateinit var info: TextView
     private lateinit var heart: TextView
     private lateinit var panel: View
+    private lateinit var save: TextView
     private var busy = false
     private val wall get() = list[pos]
 
@@ -65,7 +66,8 @@ class PreviewActivity : Activity() {
         }
         val apply = pill("Aplicar animado", PINK, 17f) { applyLive() }
         val row = LinearLayout(this).apply {
-            addView(pill("Salvar em 8K", GLASS) { save() }, LinearLayout.LayoutParams(0, -2, 1f))
+            save = pill("Salvar em 8K", GLASS) { if (wall.dir != null) remove() else save() }
+            addView(save, LinearLayout.LayoutParams(0, -2, 1f))
             addView(pill("Usar parado", GLASS) { applyStatic() }, LinearLayout.LayoutParams(0, -2, 1f).apply { marginStart = dp(10) })
         }
         panel = LinearLayout(this).apply {
@@ -100,6 +102,7 @@ class PreviewActivity : Activity() {
 
     private fun bind() {
         title.text = wall.title
+        save.text = if (wall.dir != null) "Excluir foto" else "Salvar em 8K"
         info.text = "${Catalog.CATEGORIES[wall.cat]} · ${pos + 1} de ${list.size} · arraste para trocar"
         val on = wall.id in prefs.favs
         heart.text = if (on) "♥" else "♡"; heart.setTextColor(if (on) PINK else 0xFFFFFFFF.toInt())
@@ -130,6 +133,13 @@ class PreviewActivity : Activity() {
                 val which = intArrayOf(WallpaperManager.FLAG_SYSTEM, WallpaperManager.FLAG_LOCK, WallpaperManager.FLAG_SYSTEM or WallpaperManager.FLAG_LOCK)[i]
                 work("Aplicando…") { Exporter.setStatic(this, it, which); "Papel de parede aplicado." }
             }.show()
+    }
+
+    private fun remove() {
+        val w = wall
+        AlertDialog.Builder(this, android.R.style.Theme_Material_Dialog_Alert).setMessage("Excluir “${w.title}” do app? A foto original continua no celular.")
+            .setNegativeButton("Cancelar", null)
+            .setPositiveButton("Excluir") { _, _ -> prefs.favs = prefs.favs - w.id; MyPhotos.delete(this, w.id); finish() }.show()
     }
 
     private fun save() {
