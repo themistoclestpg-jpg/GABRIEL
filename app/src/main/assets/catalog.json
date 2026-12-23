@@ -1,5 +1,11 @@
 [
 {
+"id": "carro_super",
+"cat": "carros",
+"title": "Supercarro Vermelho",
+"fx": "rain"
+},
+{
 "id": "anime_samurai",
 "cat": "anime",
 "title": "Samurai do Pôr do Sol",
@@ -13,11 +19,167 @@
 "scale": 0.62
 },
 {
+"id": "game_cavaleiro",
+"cat": "games",
+"title": "Cavaleiro das Cinzas",
+"fx": "embers"
+},
+{
+"id": "filme_detetive",
+"cat": "filmes",
+"title": "Noir na Chuva",
+"fx": "rain"
+},
+{
+"id": "baixo_hatch",
+"cat": "baixos",
+"title": "Hatch na Fixa",
+"fx": "dust"
+},
+{
+"id": "pais_montanha",
+"cat": "paisagem",
+"title": "Lago Alpino",
+"fx": "dust"
+},
+{
+"id": "corrida_formula",
+"cat": "corrida",
+"title": "Fórmula na Chuva",
+"fx": "rain"
+},
+{
+"id": "espaco_nebulosa",
+"cat": "espaco",
+"title": "Nebulosa Fênix",
+"fx": "stars"
+},
+{
+"id": "cyber_rua",
+"cat": "cyberpunk",
+"title": "Beco Holográfico",
+"fx": "rain"
+},
+{
+"id": "fant_dragao",
+"cat": "fantasia",
+"title": "Dragão de Gelo",
+"fx": "snow"
+},
+{
+"id": "animal_lobo",
+"cat": "animais",
+"title": "Lobo da Neve",
+"fx": "snow"
+},
+{
+"id": "mar_recife",
+"cat": "oceano",
+"title": "Recife Vivo",
+"fx": "bubbles"
+},
+{
+"id": "abs_vidro",
+"cat": "abstrato",
+"title": "Vidro Líquido",
+"fx": "dust"
+},
+{
+"id": "carro_jdm",
+"cat": "carros",
+"title": "JDM Noturno",
+"fx": "rain"
+},
+{
+"id": "anime_ceu",
+"cat": "anime",
+"title": "Céu de Verão",
+"fx": "dust"
+},
+{
 "id": "s_retro",
 "cat": "vivo3d",
 "title": "Estrada Synthwave",
 "scene": true,
 "scale": 0.8
+},
+{
+"id": "game_espacial",
+"cat": "games",
+"title": "Soldado Estelar",
+"fx": "dust"
+},
+{
+"id": "filme_astronauta",
+"cat": "filmes",
+"title": "Além do Horizonte",
+"fx": "stars"
+},
+{
+"id": "baixo_sedan",
+"cat": "baixos",
+"title": "Sedã no Chão",
+"fx": "rain"
+},
+{
+"id": "pais_aurora",
+"cat": "paisagem",
+"title": "Aurora Boreal",
+"fx": "snow"
+},
+{
+"id": "corrida_drift",
+"cat": "corrida",
+"title": "Drift em Chamas",
+"fx": "embers"
+},
+{
+"id": "espaco_planeta",
+"cat": "espaco",
+"title": "Gigante Vermelho",
+"fx": "stars"
+},
+{
+"id": "cyber_robo",
+"cat": "cyberpunk",
+"title": "Androide",
+"fx": "dust"
+},
+{
+"id": "fant_floresta",
+"cat": "fantasia",
+"title": "Floresta Encantada",
+"fx": "fireflies"
+},
+{
+"id": "animal_leao",
+"cat": "animais",
+"title": "Rei Leão Dourado",
+"fx": "dust"
+},
+{
+"id": "mar_medusa",
+"cat": "oceano",
+"title": "Medusas de Luz",
+"fx": "bubbles"
+},
+{
+"id": "abs_esferas",
+"cat": "abstrato",
+"title": "Esferas de Ouro",
+"fx": "dust"
+},
+{
+"id": "carro_classico",
+"cat": "carros",
+"title": "Muscle Clássico",
+"fx": "dust"
+},
+{
+"id": "anime_torii",
+"cat": "anime",
+"title": "Portal Torii",
+"fx": "petals"
 },
 {
 "id": "s_buraco",
@@ -27,11 +189,161 @@
 "scale": 0.62
 },
 {
+"id": "game_pixel",
+"cat": "games",
+"title": "Vila de Blocos",
+"fx": "dust"
+},
+{
+"id": "filme_deserto",
+"cat": "filmes",
+"title": "Planeta Deserto",
+"fx": "dust"
+},
+{
+"id": "baixo_encontro",
+"cat": "baixos",
+"title": "Encontro de Baixos",
+"fx": "rain"
+},
+{
+"id": "pais_cachoeira",
+"cat": "paisagem",
+"title": "Cachoeira Tropical",
+"fx": "fog"
+},
+{
+"id": "corrida_moto",
+"cat": "corrida",
+"title": "Superbike",
+"fx": "speed"
+},
+{
+"id": "espaco_astro",
+"cat": "espaco",
+"title": "Deriva Cósmica",
+"fx": "stars"
+},
+{
+"id": "cyber_torres",
+"cat": "cyberpunk",
+"title": "Torres de Néon",
+"fx": "rain"
+},
+{
+"id": "fant_castelo",
+"cat": "fantasia",
+"title": "Castelo nas Nuvens",
+"fx": "dust"
+},
+{
+"id": "animal_tigre",
+"cat": "animais",
+"title": "Tigre na Chuva",
+"fx": "rain"
+},
+{
+"id": "mar_onda",
+"cat": "oceano",
+"title": "Onda Perfeita",
+"fx": "dust"
+},
+{
+"id": "abs_cristal",
+"cat": "abstrato",
+"title": "Caverna de Cristal",
+"fx": "fireflies"
+},
+{
+"id": "carro_garagem",
+"cat": "carros",
+"title": "Garagem Secreta",
+"fx": "dust"
+},
+{
+"id": "anime_neon",
+"cat": "anime",
+"title": "Noite em Tóquio",
+"fx": "rain"
+},
+{
 "id": "s_cidade",
 "cat": "vivo3d",
 "title": "Voo na Cidade Neon",
 "scene": true,
 "scale": 0.85
+},
+{
+"id": "game_arcade",
+"cat": "games",
+"title": "Fliperama Neon",
+"fx": "dust"
+},
+{
+"id": "filme_futuro",
+"cat": "filmes",
+"title": "Cidade do Amanhã",
+"fx": "rain"
+},
+{
+"id": "pais_outono",
+"cat": "paisagem",
+"title": "Outono Dourado",
+"fx": "leaves"
+},
+{
+"id": "corrida_rally",
+"cat": "corrida",
+"title": "Rally Extremo",
+"fx": "dust"
+},
+{
+"id": "espaco_portal",
+"cat": "espaco",
+"title": "Portal Estelar",
+"fx": "embers"
+},
+{
+"id": "cyber_gato",
+"cat": "cyberpunk",
+"title": "Gato Hacker",
+"fx": "rain"
+},
+{
+"id": "fant_fenix",
+"cat": "fantasia",
+"title": "Fênix",
+"fx": "embers"
+},
+{
+"id": "animal_aguia",
+"cat": "animais",
+"title": "Águia Real",
+"fx": "dust"
+},
+{
+"id": "mar_atlantida",
+"cat": "oceano",
+"title": "Atlântida",
+"fx": "bubbles"
+},
+{
+"id": "abs_tinta",
+"cat": "abstrato",
+"title": "Explosão de Cor",
+"fx": "embers"
+},
+{
+"id": "carro_neve",
+"cat": "carros",
+"title": "4x4 na Neve",
+"fx": "snow"
+},
+{
+"id": "anime_trem",
+"cat": "anime",
+"title": "Trem sobre o Mar",
+"fx": "stars"
 },
 {
 "id": "s_sakura",
@@ -41,11 +353,95 @@
 "scale": 0.8
 },
 {
+"id": "game_chefe",
+"cat": "games",
+"title": "Chefão Final",
+"fx": "embers"
+},
+{
+"id": "filme_terror",
+"cat": "filmes",
+"title": "A Casa na Névoa",
+"fx": "fog"
+},
+{
+"id": "pais_praia",
+"cat": "paisagem",
+"title": "Praia Secreta",
+"fx": "dust"
+},
+{
+"id": "corrida_lemans",
+"cat": "corrida",
+"title": "24 Horas",
+"fx": "speed"
+},
+{
+"id": "animal_baleia",
+"cat": "animais",
+"title": "Baleia Cósmica",
+"fx": "stars"
+},
+{
+"id": "abs_dobras",
+"cat": "abstrato",
+"title": "Camadas de Papel",
+"fx": "dust"
+},
+{
+"id": "carro_cyber",
+"cat": "carros",
+"title": "Cyber Coupé",
+"fx": "rain"
+},
+{
+"id": "anime_guerreiro",
+"cat": "anime",
+"title": "Aura do Guerreiro",
+"fx": "embers"
+},
+{
 "id": "s_blocos",
 "cat": "vivo3d",
 "title": "Mundo de Blocos",
 "scene": true,
 "scale": 0.62
+},
+{
+"id": "game_controle",
+"cat": "games",
+"title": "Joystick Lendário",
+"fx": "dust"
+},
+{
+"id": "filme_cinema",
+"cat": "filmes",
+"title": "Sessão Mágica",
+"fx": "dust"
+},
+{
+"id": "pais_deserto",
+"cat": "paisagem",
+"title": "Dunas ao Luar",
+"fx": "stars"
+},
+{
+"id": "corrida_largada",
+"cat": "corrida",
+"title": "Corrida Futurista",
+"fx": "speed"
+},
+{
+"id": "carro_dourado",
+"cat": "carros",
+"title": "Ouro Negro",
+"fx": "embers"
+},
+{
+"id": "anime_dragao",
+"cat": "anime",
+"title": "Mestre do Dragão",
+"fx": "embers"
 },
 {
 "id": "s_tunel",
@@ -55,11 +451,41 @@
 "scale": 0.9
 },
 {
+"id": "game_mundo",
+"cat": "games",
+"title": "Mundo Aberto",
+"fx": "petals"
+},
+{
+"id": "pais_inverno",
+"cat": "paisagem",
+"title": "Vila no Inverno",
+"fx": "snow"
+},
+{
+"id": "anime_ninja",
+"cat": "anime",
+"title": "Ninja da Lua",
+"fx": "dust"
+},
+{
 "id": "s_metal",
 "cat": "vivo3d",
 "title": "Metal Líquido",
 "scene": true,
 "scale": 0.8
+},
+{
+"id": "game_battle",
+"cat": "games",
+"title": "Mecha de Guerra",
+"fx": "rain"
+},
+{
+"id": "anime_cometa",
+"cat": "anime",
+"title": "A Noite do Cometa",
+"fx": "stars"
 },
 {
 "id": "s_oceano",
