@@ -1,0 +1,40 @@
+# id | pausa depois (s) | narração (*destaque dourado na legenda*)
+intro | .15 | Essa é a *Luma*, a guria mais *quieta* de Vila Trovão.
+caca | .15 | O trabalho dela é caçar *barulho*.
+pega | .2 | Ela abre o *pote*, espera, e *fecha*.
+tipos1 | .1 | Risada fica *amarela*.
+tipos2 | .1 | Buzina fica *vermelha*.
+tipos3 | .25 | Trovão é *azul*, e precisa de duas *tampas*.
+oficina | .25 | Na oficina dela tem mais de *mil* potes.
+nunca | .3 | Só que tem *um* que ela *nunca* abre.
+avo | .2 | É a *risada* do avô. A *última* que ele deixou.
+escapa | .3 | Se abrir, o som *escapa*. E não volta *mais*.
+bento | .15 | O Bento, vizinho dela, vive *perguntando*:
+bento2 | .15 | pra que *guardar*, se tu nunca *escuta*?
+finge | .35 | Ela *finge* que não ouviu. *Logo* ela.
+muda | .5 | Aí, uma noite, a cidade fica *muda*.
+sino | .3 | O sino bate, e *nada*.
+cao | .3 | O cachorro late, e *nada*.
+bebe | .35 | O bebê chora, e *nada*. Desse ninguém *reclamou*.
+torre | .2 | É que no alto da torre tem um *bicho*.
+silencio | .4 | O *Silêncio*. Ele *come* som.
+sobe | .15 | A Luma enche a mochila e *sobe*.
+joga1 | .2 | Ela joga a *buzina*. Ele *engole*.
+joga2 | .3 | Joga o *trovão*. Ele engole, e *cresce*.
+sobra | .4 | Na mochila, sobra *um* pote só.
+treme | .2 | A mão dela *treme*.
+dilema1 | .15 | Se abrir, perde o *avô* de novo.
+dilema2 | .6 | Se não abrir, perde a *cidade* inteira.
+abre | .4 | Ela *abre*.
+risada | 1.3 | A risada sai *grossa*, torta, com um *ronquinho* no final.
+engole | .5 | O Silêncio engole. E *para*.
+cocega | .3 | Faz *cócega*.
+ri | .2 | Ele tenta *segurar*. Não *consegue*.
+volta | .3 | E quem ri de boca *aberta* devolve *tudo*.
+volta2 | .3 | O sino, o cachorro, o *bebê*. É, o bebê *também*.
+rua | .3 | A risada do avô passa pela *rua*, e a rua inteira ri *junto*.
+vazio | .5 | A Luma olha o pote. *Vazio*.
+elari | .9 | Aí ela ri também. E sai *igualzinha* à dele.
+nela | .5 | Nunca esteve no *pote*. Tava *nela*.
+fim | .4 | E o Silêncio? Arrumou emprego na *biblioteca*.
+cta | 1.6 | Agora me conta nos comentários: que som *tu* guardava num pote?
