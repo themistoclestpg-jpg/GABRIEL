@@ -7,7 +7,7 @@ for i,l in enumerate(ls):
 at=lambda id,f=0:L[id][0]+f*(L[id][1]-L[id][0])
 def quando(id,w):
     l=[l for l in ls if l["id"]==id][0]; h=[c[0] for c in l["caps"] if w in c[1].lower()]; return h[-1] if h else at(id,.5)
-rng=np.random.default_rng(3); mus=np.zeros((N,2)); fx=np.zeros((N,2))
+DORMIR="cama" in L; rng=np.random.default_rng(3); mus=np.zeros((N,2)); fx=np.zeros((N,2))
 def put(b,x,t,g=1,p=0):
     i=int(t*SR)
     if i<0 or i>=N: return
@@ -73,17 +73,30 @@ def tenso(a,b,g=1.):
         if i%4==0: put(mus,bumbo(),t,.55*g)
         put(mus,shaker(.04),t,.05*g,.3 if i%2 else -.3); i+=1
 abre=at("abre",.42)
-avo(.1,at("intro")-.1,bpm=66,g=.9); tema(at("intro"),at("nunca"),bpm=92,g=.85); avo(at("nunca"),at("bento")-.1); tema(at("bento"),at("finge",.9),bpm=92,g=.7); 
-avo(at("muda"),at("muda",.4),bpm=66,g=.5)
-tenso(at("torre"),at("sobra"),g=.75)
-avo(at("sobra")+.1,at("abre"),bpm=72,g=.75,cordas=1)
-avo(abre+.1,at("engole"),bpm=100,g=1.25)
-for k in range(7): put(mus,nt("pz",60+[0,3,6,1,4,7,2][k],.3),at("cocega")+k*.17,.2,(-1)**k*.4)
-tema(at("ri",.6),at("vazio")-.1,bpm=108,cheio=1,g=.9)
-for k,m in enumerate([67,72,76]): put(mus,nt("cai",m,2),at("vazio")+.2+k*.55,.17)
-avo(at("elari",.12),at("fim")-.1,bpm=92,g=1.15)
-tema(at("fim"),at("cta")-.1,bpm=92,g=.7); avo(at("cta"),D-2.6,bpm=60,g=.85)
-for k,m in enumerate([67,72,76,84]): put(mus,nt("cai",m,2.),D-2.5+k*.32,.13)
+if DORMIR:
+    avo(.1,at("intro")-.1,bpm=66,g=.9); tema(at("intro"),at("nunca"),bpm=92,g=.85); avo(at("nunca"),at("bento")-.1); tema(at("bento"),at("finge",.9),bpm=92,g=.7); 
+    avo(at("muda"),at("muda",.4),bpm=66,g=.5)
+    tenso(at("torre"),at("sobra"),g=.75)
+    avo(at("sobra")+.1,at("abre"),bpm=72,g=.75,cordas=1)
+    avo(abre+.1,at("engole"),bpm=100,g=1.25)
+    for k in range(7): put(mus,nt("pz",60+[0,3,6,1,4,7,2][k],.3),at("cocega")+k*.17,.2,(-1)**k*.4)
+    tema(at("ri",.6),at("vazio")-.1,bpm=108,cheio=1,g=.9)
+    for k,m in enumerate([67,72,76]): put(mus,nt("cai",m,2),at("vazio")+.2+k*.55,.17)
+    avo(at("elari",.12),at("fim")-.1,bpm=92,g=1.15)
+    tema(at("fim"),at("cta")-.1,bpm=92,g=.7); avo(at("cta"),D-2.6,bpm=60,g=.85)
+    for k,m in enumerate([67,72,76,84]): put(mus,nt("cai",m,2.),D-2.5+k*.32,.13)
+else:
+    tema(0,at("nunca")); avo(at("nunca"),at("bento")-.1); tema(at("bento"),at("finge",.95),g=.85); 
+    tema(at("muda"),at("muda",.36),g=.5)
+    tenso(at("torre"),at("sobra"))
+    avo(at("sobra")+.1,at("abre"),bpm=72,g=.75,cordas=1)
+    avo(abre+.1,at("engole"),bpm=100,g=1.25)
+    for k in range(7): put(mus,nt("pz",60+[0,3,6,1,4,7,2][k],.3),at("cocega")+k*.17,.2,(-1)**k*.4)
+    tema(at("ri",.6),at("vazio")-.1,bpm=126,cheio=1,g=.95)
+    for k,m in enumerate([67,72,76]): put(mus,nt("cai",m,2),at("vazio")+.2+k*.55,.17)
+    avo(at("elari",.12),at("fim")-.1,bpm=92,g=1.15)
+    tema(at("fim"),D-1.3,g=.95)
+    for k,m in enumerate([72,76,79,84]): put(mus,nt("cai",m,2.),D-1.3+k*.09,.17)
 # ---- efeitos ----
 def whoosh(d=.35): 
     x=ruido(d);t=tt(d);e=np.sin(np.pi*t/d)**2; return (fil(x,300,1500)*(1-t/d)+fil(x,1200,5000)*(t/d))*e
@@ -113,15 +126,16 @@ tom=lambda x,k:np.interp(np.arange(0,len(x),k),np.arange(len(x)),x)
 R1=arq(f"{O}/riso_avo.wav"); R2=arq(f"{O}/riso_luma.wav"); R3=tom(R1,1.3); R4=tom(R2,.86)
 print("risadas",[round(len(r)/SR,2) for r in(R1,R2,R3,R4)])
 def som(x,t,g,p=0): put(fx,norm(x)*g/.12*.12,t,1,p)
-E=[(whoosh(),at("intro",.56)-.12,.5),(pop(),at("intro",.6),.5),(varinha(.8),at("caca",.3),.35),(pop(),at("pega")+.05,.6),(varinha(.5),at("pega",.15),.35),(clac(),quando("pega","fechava")+.14,.9),
+E=[(whoosh(),at("intro",.56)-.12,.5),(pop(),at("intro",.6),.5),(varinha(.8),at("caca",.3),.35),(pop(),at("pega")+.05,.6),(varinha(.5),at("pega",.15),.35),(clac(),quando("pega","*fecha")+.14,.9),
  (R3,at("tipos1")+.1,.35),(R4,at("tipos1")+.35,.28),(buzina(),at("tipos2")+.12,.75),(trovao(),at("tipos3")+.05,1.),(clac(),at("tipos3",.62),1.),(trovao(1.2),at("tipos3",.3),.4),
  (whoosh(.7),at("oficina"),.45),(pop(),at("oficina",.5),.6),(varinha(.7),at("nunca",.05),.2),(R1,at("avo")+.1,.22),(pop(),at("escapa")+.02,.6),(varinha(1.,-1),at("escapa",.1),.35),
- (whoosh(),at("bento"),.4),(clac(),at("finge",.16),.6),(whoosh(.5),at("torre",.25),.4),(rugido(),at("silencio"),.9),(rugido(.8),quando("silencio","comia"),.8),(whoosh(.8),quando("silencio","comia"),.5),
+ (whoosh(),at("bento"),.4),(clac(),at("finge",.16),.6),(whoosh(.5),at("torre",.25),.4),(rugido(),at("silencio"),.9),(rugido(.8),quando("silencio","*com"),.8),(whoosh(.8),quando("silencio","*com"),.5),
  (clac(),at("sobe",.5),.35),(clac(),at("sobe",.6),.35),(whoosh(),at("joga1",.08),.6),(gole(),at("joga1",.5)+.12,1.),(whoosh(),at("joga2",.08),.6),(gole(),at("joga2",.5)+.12,1.),(trovao(1.4),at("joga2",.64),.5),(rugido(.9),at("joga2",.66),.8),
  (pop(),abre,1.),(varinha(1.6),abre+.05,.5),(whoosh(.6),abre,.6),(whoosh(.5),at("risada",.78),.6),(gole(),at("engole")+.15,1.),
  (rugido(.5),at("ri"),.35),(rugido(.4),at("ri",.3),.45),(whoosh(.7),at("ri",.6),1.),(varinha(1.5),at("ri",.6),.5),(whoosh(.6),at("volta",.5),.5),
- (sinoS(),at("volta2"),.8),(latido(),quando("volta2","cachorro")+.08,.8),(latido(),quando("volta2","cachorro")+.34,.7),(choro(),quando("volta2","voltou o *beb")+.03,.6),(choro(.9),quando("volta2","também"),.4),
- (latido(),at("rua",.8),.3),(varinha(.9),at("elari",.17),.3),(varinha(.8),at("nela",.4),.4),(pop(),at("fim",.58),.6),(fil(ruido(.5),2500,9000)*np.sin(np.pi*tt(.5)/.5),at("fim",.62),.35),(clac(),at("dorme",.42)+1.1,.35),(varinha(.8),at("cama",.62)+.5,.2)]
+ (sinoS(),at("volta2"),.8),(latido(),quando("volta2","cachorro")+.08,.8),(latido(),quando("volta2","cachorro")+.34,.7),(choro(),quando("volta2","o *beb")+.03,.6),(choro(.9),quando("volta2","também"),.4),
+ (latido(),at("rua",.8),.3),(varinha(.9),at("elari",.17),.3),(varinha(.8),at("nela",.4),.4),(pop(),at("fim",.58),.6),(fil(ruido(.5),2500,9000)*np.sin(np.pi*tt(.5)/.5),at("fim",.62),.35)]
+E+=[(clac(),at("dorme",.42)+1.1,.35),(varinha(.8),at("cama",.62)+.5,.2)] if DORMIR else [(pop(),at("cta",.34),.4)]
 for k in range(5): E.append((latido(),at("intro")+.3+k*.42,.1))
 for x,t,g in E: som(x,t,g,rng.uniform(-.2,.2))
 # risada do avô, em destaque na pausa depois da fala, com o ronquinho; depois ecoa na Luma e na rua
@@ -146,7 +160,7 @@ def rev(x):  # sala curta
     ir=ruido(.9)*np.exp(-tt(.9)*7); n=1<<int(np.ceil(np.log2(len(x)+len(ir)))); h=np.fft.rfft(ir/np.sqrt((ir**2).sum()),n); return np.stack([np.fft.irfft(np.fft.rfft(x[:,c],n)*h,n)[:len(x)] for c in(0,1)],1)
 mus=mus+.16*rev(mus); fx=fx+.14*rev(fx)
 rm=lambda x:np.sqrt((x[abs(x).max(1)>1e-3]**2).mean())
-mix=v[:,None]*1.0+mus*(.05/rm(mus))*duck[:,None]+fx*.5*(1-.25*(1-duck[:,None])/.45)
+mix=v[:,None]*1.0+mus*((.05 if DORMIR else .062)/rm(mus))*duck[:,None]+fx*(.5 if DORMIR else .65)*(1-.25*(1-duck[:,None])/.45)
 n=int(D*SR); mix=mix[:n]; mix[-int(.7*SR):]*=np.linspace(1,0,int(.7*SR))[:,None]; mix=np.tanh(mix*1.1)
 mix*=.95/abs(mix).max(); w=wave.open(f"{O}/mix.wav","w"); w.setparams((2,2,SR,0,"NONE","")); w.writeframes((mix*32767).astype(np.int16).tobytes()); w.close()
 db=lambda a,b:round(20*np.log10(np.sqrt((mix[int(a*SR):int(b*SR)]**2).mean())+1e-9),1)

@@ -1,910 +1,752 @@
 {
-"dur": 170.477,
+"dur": 105.957,
 "linhas": [
 {
-"id": "cama",
+"id": "intro",
 "t": 0.58,
-"d": 6.832,
+"d": 2.846,
 "caps": [
 [
 0.54,
-"Vem cá,"
+"Essa é"
 ],
 [
-1.79,
-"meu amor."
+0.839,
+"a *Luma*,"
 ],
 [
-2.75,
-"Se ajeita"
+1.459,
+"a menina mais"
 ],
 [
-3.43,
-"no *travesseiro*."
+2.139,
+"*quieta* de"
 ],
 [
-5.31,
-"Hoje eu vou"
-],
-[
-5.93,
-"te contar a"
-],
-[
-6.45,
-"história da *Luma*."
-]
-]
-},
-{
-"id": "intro",
-"t": 8.152,
-"d": 4.735,
-"caps": [
-[
-8.112,
-"Era uma vez"
-],
-[
-8.694,
-"uma menina"
-],
-[
-9.234,
-"chamada *Luma*."
-],
-[
-10.734,
-"A menina mais"
-],
-[
-11.494,
-"*quietinha* de"
-],
-[
-12.094,
+2.699,
 "Vila Trovão."
 ]
 ]
 },
 {
 "id": "caca",
-"t": 13.567,
-"d": 3.086,
+"t": 3.93,
+"d": 1.66,
 "caps": [
 [
-13.527,
-"E sabe o"
+3.89,
+"O trabalho dela"
 ],
 [
-13.957,
-"que ela fazia?"
-],
-[
-15.257,
-"Ela caçava *barulho*."
+4.613,
+"é caçar *barulho*."
 ]
 ]
 },
 {
 "id": "pega",
-"t": 17.101,
-"d": 4.485,
+"t": 6.262,
+"d": 2.447,
 "caps": [
 [
-17.062,
-"Abria um *vidrinho*,"
+6.222,
+"Ela abre"
 ],
 [
-18.539,
-"esperava,"
+6.573,
+"o *pote*,"
 ],
 [
-19.599,
-"esperava,"
+7.333,
+"espera,"
 ],
 [
-20.799,
-"e *fechava*!"
+7.713,
+"e *fecha*."
 ]
 ]
 },
 {
 "id": "tipos1",
-"t": 22.088,
-"d": 2.466,
+"t": 9.26,
+"d": 1.111,
 "caps": [
 [
-22.048,
-"Risada ficava *amarela*,"
-],
-[
-23.682,
-"que nem"
-],
-[
-23.922,
-"o sol."
+9.22,
+"Risada fica *amarela*."
 ]
 ]
 },
 {
 "id": "tipos2",
-"t": 24.875,
-"d": 1.586,
+"t": 10.692,
+"d": 1.13,
 "caps": [
 [
-24.835,
-"Buzina ficava *vermelha*."
+10.652,
+"Buzina fica *vermelha*."
 ]
 ]
 },
 {
 "id": "tipos3",
-"t": 26.773,
-"d": 3.936,
+"t": 12.13,
+"d": 2.835,
 "caps": [
 [
-26.733,
-"E o trovão"
+12.09,
+"E trovão"
 ],
 [
-27.224,
-"era *azul*,"
+12.501,
+"fica *azul*,"
 ],
 [
-27.804,
-"e tão bravo,"
+13.101,
+"e precisa de"
 ],
 [
-29.024,
-"que precisava de"
-],
-[
-29.764,
-"*duas* tampas."
+14.081,
+"duas *tampas*."
 ]
 ]
 },
 {
 "id": "oficina",
-"t": 31.21,
-"d": 2.674,
+"t": 15.345,
+"d": 2.319,
 "caps": [
 [
-31.17,
+15.305,
 "Na oficina dela,"
 ],
 [
-32.219,
-"tinha mais de"
+16.156,
+"tem mais de"
 ],
 [
-32.959,
+16.896,
 "*mil* potes."
 ]
 ]
 },
 {
 "id": "nunca",
-"t": 34.617,
-"d": 3.395,
+"t": 17.959,
+"d": 1.483,
 "caps": [
 [
-34.577,
-"Mas tinha *um*,"
+17.919,
+"Só que tem"
 ],
 [
-35.319,
-"lá no alto,"
+18.336,
+"*um* que ela"
 ],
 [
-36.399,
-"que ela"
-],
-[
-37.139,
-"*nunca* abria."
+18.726,
+"*nunca* abre."
 ]
 ]
 },
 {
 "id": "avo",
-"t": 38.474,
-"d": 3.294,
+"t": 19.791,
+"d": 2.514,
 "caps": [
 [
-38.434,
-"Era a *risada*"
+19.751,
+"É a *risada*"
 ],
 [
-39.137,
-"do vovô."
+20.365,
+"do avô."
 ],
 [
-40.477,
+21.165,
 "A *última* que"
 ],
 [
-41.117,
+21.745,
 "ele deixou."
 ]
 ]
 },
 {
 "id": "escapa",
-"t": 42.261,
-"d": 4.998,
+"t": 22.681,
+"d": 2.86,
 "caps": [
 [
-42.221,
-"Porque se"
+22.641,
+"Se abrir,"
 ],
 [
-42.502,
-"ela abrisse,"
+23.375,
+"o som *escapa*."
 ],
 [
-43.142,
-"meu amor,"
-],
-[
-43.762,
-"o som"
-],
-[
-44.222,
-"ia *embora*."
-],
-[
-45.822,
+24.515,
 "E não"
 ],
 [
-46.282,
-"voltava *mais*."
+24.715,
+"volta *mais*."
 ]
 ]
 },
 {
 "id": "bento",
-"t": 48.098,
-"d": 2.548,
+"t": 25.905,
+"d": 2.245,
 "caps": [
 [
-48.058,
+25.865,
 "O Bento,"
 ],
 [
-48.741,
+26.303,
 "vizinho dela,"
 ],
 [
-49.701,
-"vivia *perguntando*:"
+26.943,
+"vive *perguntando*:"
 ]
 ]
 },
 {
 "id": "bento2",
-"t": 50.957,
-"d": 3.291,
+"t": 28.363,
+"d": 1.926,
 "caps": [
 [
-50.917,
-"Ué,"
+28.323,
+"Pra que *guardar*,"
 ],
 [
-51.369,
-"Luma,"
-],
-[
-52.069,
-"pra que *guardar*,"
-],
-[
-53.069,
+29.261,
 "se você"
 ],
 [
-53.349,
+29.561,
 "nunca *escuta*?"
 ]
 ]
 },
 {
 "id": "finge",
-"t": 54.589,
-"d": 2.945,
+"t": 30.624,
+"d": 1.981,
 "caps": [
 [
-54.549,
-"E ela *fingia*"
+30.584,
+"Ela *finge* que"
 ],
 [
-55.173,
-"que não"
+31.146,
+"não ouviu."
 ],
 [
-55.393,
-"tinha ouvido."
-],
-[
-56.633,
-"*Logo* ela!"
+31.986,
+"*Logo* ela."
 ]
 ]
 },
 {
 "id": "muda",
-"t": 58.214,
-"d": 3.022,
+"t": 33.011,
+"d": 2.844,
 "caps": [
 [
-58.174,
-"Até que"
+32.971,
+"Aí,"
 ],
 [
-58.612,
+33.405,
 "uma noite,"
 ],
 [
-59.532,
+34.185,
 "a cidade inteira"
 ],
 [
-60.372,
-"ficou *muda*."
+35.105,
+"fica *muda*."
 ]
 ]
 },
 {
 "id": "sino",
-"t": 62.025,
-"d": 2.115,
+"t": 36.398,
+"d": 1.502,
 "caps": [
 [
-61.985,
-"O sino batia,"
+36.358,
+"O sino bate,"
 ],
 [
-63.464,
+37.389,
 "e *nada*."
 ]
 ]
 },
 {
 "id": "cao",
-"t": 64.962,
-"d": 1.992,
+"t": 38.37,
+"d": 1.591,
 "caps": [
 [
-64.922,
-"O cachorro latia,"
+38.33,
+"O cachorro late,"
 ],
 [
-66.444,
+39.502,
 "e *nada*."
 ]
 ]
 },
 {
 "id": "bebe",
-"t": 67.72,
-"d": 4.598,
+"t": 40.403,
+"d": 3.056,
 "caps": [
 [
-67.68,
-"O bebê chorava,"
+40.363,
+"O bebê chora,"
 ],
 [
-69.077,
+41.345,
 "e *nada*."
 ],
 [
-70.077,
-"Bom,"
+41.905,
+"Desse,"
 ],
 [
-70.637,
-"desse,"
-],
-[
-71.217,
+42.485,
 "ninguém *reclamou*."
 ]
 ]
 },
 {
 "id": "torre",
-"t": 73.033,
-"d": 2.174,
+"t": 43.942,
+"d": 1.899,
 "caps": [
 [
-72.993,
-"É que lá"
+43.902,
+"É que no"
 ],
 [
-73.297,
-"no alto"
+44.2,
+"alto da torre,"
 ],
 [
-73.617,
-"da torre,"
-],
-[
-74.257,
-"tinha um *bicho*."
+45.02,
+"tem um *bicho*."
 ]
 ]
 },
 {
 "id": "silencio",
-"t": 75.625,
-"d": 2.991,
+"t": 46.142,
+"d": 1.677,
 "caps": [
 [
-75.585,
-"O nome dele"
+46.102,
+"O *Silêncio*."
 ],
 [
-76.054,
-"era *Silêncio*."
-],
-[
-77.414,
-"E ele"
-],
-[
-77.774,
-"*comia* som."
+46.927,
+"Ele *come* som."
 ]
 ]
 },
 {
 "id": "sobe",
-"t": 79.297,
-"d": 5.747,
+"t": 48.241,
+"d": 1.926,
 "caps": [
 [
-79.257,
-"A Luma"
+48.201,
+"A Luma enche"
 ],
 [
-79.633,
-"teve *medo*?"
-],
-[
-81.413,
-"Teve."
-],
-[
-82.493,
-"Mas encheu"
-],
-[
-83.333,
+48.759,
 "a mochila,"
 ],
 [
-83.973,
-"e *subiu*."
+49.259,
+"e *sobe*."
 ]
 ]
 },
 {
 "id": "joga1",
-"t": 85.982,
-"d": 2.312,
+"t": 50.548,
+"d": 1.958,
 "caps": [
 [
-85.942,
-"Jogou a *buzina*,"
+50.508,
+"Ela joga"
 ],
 [
-86.994,
-"e ele *engoliu*."
+51.079,
+"a *buzina*."
+],
+[
+51.919,
+"Ele *engole*."
 ]
 ]
 },
 {
 "id": "joga2",
-"t": 89.679,
-"d": 4.98,
+"t": 52.811,
+"d": 2.582,
 "caps": [
 [
-89.639,
-"Jogou o *trovão*,"
+52.771,
+"Joga o *trovão*."
 ],
 [
-90.534,
-"e ele"
+53.959,
+"Ele engole,"
 ],
 [
-91.354,
-"engoliu também."
-],
-[
-93.654,
-"E *cresceu*!"
+54.519,
+"e *cresce*."
 ]
 ]
 },
 {
 "id": "sobra",
-"t": 95.95,
-"d": 2.363,
+"t": 55.789,
+"d": 1.969,
 "caps": [
 [
-95.91,
-"E na mochila,"
+55.749,
+"Na mochila,"
 ],
 [
-96.554,
-"só sobrou"
+56.396,
+"sobra *um*"
 ],
 [
-97.474,
-"*um* vidrinho."
+57.076,
+"pote só."
 ]
 ]
 },
 {
 "id": "treme",
-"t": 99.439,
-"d": 1.434,
+"t": 58.197,
+"d": 0.94,
 "caps": [
 [
-99.399,
-"A mãozinha"
+58.157,
+"A mão"
 ],
 [
-99.894,
-"dela *tremia*."
+58.389,
+"dela *treme*."
 ]
 ]
 },
 {
 "id": "dilema1",
-"t": 102.087,
-"d": 2.516,
+"t": 59.418,
+"d": 1.883,
 "caps": [
 [
-102.047,
-"Se ela abrisse,"
+59.378,
+"Se abrir,"
 ],
 [
-103.334,
-"perdia o *vovô*"
+60.142,
+"perde o *avô*"
 ],
 [
-103.934,
+60.822,
 "de novo."
 ]
 ]
 },
 {
 "id": "dilema2",
-"t": 105.7,
-"d": 2.394,
+"t": 61.597,
+"d": 2.19,
 "caps": [
 [
-105.66,
-"Se não abrisse,"
+61.557,
+"Se não abrir,"
 ],
 [
-106.814,
-"perdia a"
+62.582,
+"perde a"
 ],
 [
-107.114,
+62.942,
 "*cidade* inteira."
 ]
 ]
 },
 {
 "id": "abre",
-"t": 108.993,
-"d": 1.862,
+"t": 64.422,
+"d": 0.604,
 "caps": [
 [
-108.953,
-"Então,"
-],
-[
-110.233,
-"ela *abriu*."
+64.382,
+"Ela *abre*."
 ]
 ]
 },
 {
 "id": "risada",
-"t": 111.536,
-"d": 4.665,
+"t": 65.606,
+"d": 3.171,
 "caps": [
 [
-111.496,
-"E saiu aquela"
+65.566,
+"A risada"
 ],
 [
-112.134,
-"risada *grossa*,"
+66.027,
+"sai *grossa*,"
 ],
 [
-113.494,
-"meio torta,"
+67.047,
+"torta,"
 ],
 [
-114.914,
+67.446,
 "com um *ronquinho*"
 ],
 [
-115.434,
+68.146,
 "no final."
 ]
 ]
 },
 {
 "id": "engole",
-"t": 118.438,
-"d": 3.217,
+"t": 70.744,
+"d": 1.722,
 "caps": [
 [
-118.398,
-"O Silêncio"
+70.704,
+"O Silêncio engole."
 ],
 [
-118.903,
-"engoliu tudo."
-],
-[
-120.923,
-"E *parou*."
+72.008,
+"E *para*."
 ]
 ]
 },
 {
 "id": "cocega",
-"t": 122.463,
-"d": 1.129,
+"t": 73.068,
+"d": 0.671,
 "caps": [
 [
-122.423,
-"Fazia *cócega*!"
+73.028,
+"Faz *cócega*."
 ]
 ]
 },
 {
 "id": "ri",
-"t": 124.514,
-"d": 2.702,
+"t": 74.211,
+"d": 2.145,
 "caps": [
 [
-124.474,
-"Ele tentou *segurar*,"
+74.171,
+"Ele tenta *segurar*."
 ],
 [
-125.681,
-"tentou,"
-],
-[
-126.281,
-"mas não *conseguiu*!"
+75.418,
+"Não *consegue*."
 ]
 ]
 },
 {
 "id": "volta",
-"t": 127.964,
-"d": 2.601,
+"t": 76.743,
+"d": 2.248,
 "caps": [
 [
-127.924,
+76.703,
 "E quem ri"
 ],
 [
-128.362,
+77.118,
 "de boca *aberta*,"
 ],
 [
-129.162,
-"meu amor,"
-],
-[
-129.722,
+78.138,
 "devolve *tudo*."
 ]
 ]
 },
 {
 "id": "volta2",
-"t": 131.035,
-"d": 4.583,
+"t": 79.34,
+"d": 4.383,
 "caps": [
 [
-130.995,
-"Voltou o sino,"
+79.3,
+"Volta o sino,"
 ],
 [
-131.858,
-"voltou o cachorro,"
+80.34,
+"volta o cachorro,"
 ],
 [
-132.858,
-"voltou o *bebê*."
+81.5,
+"volta o *bebê*."
 ],
 [
-134.198,
+82.44,
 "É,"
 ],
 [
-134.698,
+82.86,
 "o bebê *também*."
 ]
 ]
 },
 {
 "id": "rua",
-"t": 136.369,
-"d": 3.45,
+"t": 84.13,
+"d": 2.961,
 "caps": [
 [
-136.329,
+84.09,
 "A risada do"
 ],
 [
-136.982,
-"vovô passou"
+84.643,
+"avô passa"
 ],
 [
-137.542,
+85.103,
 "pela *rua*,"
 ],
 [
-138.102,
-"e todo mundo"
+86.003,
+"e a rua"
 ],
 [
-138.982,
-"riu *junto*."
+86.303,
+"inteira ri *junto*."
 ]
 ]
 },
 {
 "id": "vazio",
-"t": 140.799,
-"d": 3.115,
+"t": 87.704,
+"d": 2.05,
 "caps": [
 [
-140.759,
-"Aí,"
+87.664,
+"A Luma olha"
 ],
 [
-141.403,
-"a Luma olhou"
+88.231,
+"pro pote."
 ],
 [
-142.063,
-"pro vidrinho."
-],
-[
-143.283,
+89.091,
 "*Vazio*."
 ]
 ]
 },
 {
 "id": "elari",
-"t": 144.815,
-"d": 3.862,
+"t": 90.376,
+"d": 3.002,
 "caps": [
 [
-144.775,
-"E ela"
+90.336,
+"Aí ela"
 ],
 [
-145.063,
-"riu também."
+90.721,
+"ri também."
 ],
 [
-146.543,
+91.601,
 "E a risada"
 ],
 [
-147.043,
-"dela saiu *igualzinha*"
+92.101,
+"sai *igualzinha*"
 ],
 [
-148.143,
-"à dele."
+92.801,
+"à do avô."
 ]
 ]
 },
 {
 "id": "nela",
-"t": 150.196,
-"d": 3.646,
+"t": 94.847,
+"d": 2.522,
 "caps": [
 [
-150.156,
+94.807,
 "Nunca esteve"
 ],
 [
-150.745,
-"no *pote*,"
+95.427,
+"no *pote*."
 ],
 [
-151.565,
-"meu amor."
-],
-[
-152.825,
+96.207,
 "Sempre esteve *nela*."
 ]
 ]
 },
 {
 "id": "fim",
-"t": 154.725,
-"d": 3.985,
+"t": 97.925,
+"d": 2.603,
 "caps": [
 [
-154.685,
+97.885,
 "E o Silêncio?"
 ],
 [
-156.17,
-"Ah,"
+98.807,
+"Arrumou emprego"
 ],
 [
-156.85,
-"ele arrumou um"
-],
-[
-157.43,
-"emprego na *biblioteca*."
+99.607,
+"na *biblioteca*."
 ]
 ]
 },
 {
 "id": "cta",
-"t": 159.703,
-"d": 2.733,
+"t": 100.983,
+"d": 3.374,
 "caps": [
 [
-159.663,
-"E você?"
+100.943,
+"Agora me conta"
 ],
 [
-160.657,
-"Que *som* você"
+101.596,
+"nos comentários:"
 ],
 [
-161.257,
-"guardaria num vidrinho?"
-]
-]
-},
-{
-"id": "dorme",
-"t": 164.038,
-"d": 3.838,
-"caps": [
-[
-163.998,
-"Hum."
+102.276,
+"que *som* você"
 ],
 [
-165.022,
-"*Dormiu*."
-],
-[
-166.362,
-"Boa noite,"
-],
-[
-167.322,
-"meu amor."
+103.136,
+"guardaria num pote?"
 ]
 ]
 }

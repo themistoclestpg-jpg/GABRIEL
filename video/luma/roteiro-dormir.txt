@@ -1,0 +1,47 @@
+# id | pausa depois (s) | narração (*destaque dourado na legenda*). Linha em branco = novo trecho de gravação.
+cama | .7 | Vem cá, meu amor. Se ajeita no *travesseiro*. Hoje eu vou te contar a história da *Luma*.
+intro | .35 | Era uma vez uma menina chamada *Luma*. A menina mais *quietinha* de Vila Trovão.
+caca | .3 | E sabe o que ela fazia? Ela caçava *barulho*.
+pega | .4 | Abria um *vidrinho*, esperava, esperava, e *fechava*!
+tipos1 | .25 | Risada ficava *amarela*, que nem o sol.
+tipos2 | .25 | Buzina ficava *vermelha*.
+tipos3 | .45 | E o trovão era *azul*, e tão bravo, que precisava de *duas* tampas.
+
+oficina | .4 | Na oficina dela, tinha mais de *mil* potes.
+nunca | .4 | Mas tinha *um*, lá no alto, que ela *nunca* abria.
+avo | .4 | Era a *risada* do vovô. A *última* que ele deixou.
+escapa | .5 | Porque se ela abrisse, meu amor, o som ia *embora*. E não voltava *mais*.
+bento | .2 | O Bento, vizinho dela, vivia *perguntando*:
+bento2 | .3 | Ué, Luma, pra que *guardar*, se você nunca *escuta*?
+finge | .6 | E ela *fingia* que não tinha ouvido. *Logo* ela!
+
+muda | .7 | Até que uma noite, a cidade inteira ficou *muda*.
+sino | .5 | O sino batia, e *nada*.
+cao | .5 | O cachorro latia, e *nada*.
+bebe | .6 | O bebê chorava, e *nada*. Bom, desse, ninguém *reclamou*.
+torre | .4 | É que lá no alto da torre, tinha um *bicho*.
+silencio | .6 | O nome dele era *Silêncio*. E ele *comia* som.
+
+sobe | .4 | A Luma teve *medo*? Teve. Mas encheu a mochila, e *subiu*.
+joga1 | .4 | Jogou a *buzina*, e ele *engoliu*.
+joga2 | .5 | Jogou o *trovão*, e ele engoliu também. E *cresceu*!
+sobra | .5 | E na mochila, só sobrou *um* vidrinho.
+treme | .3 | A mãozinha dela *tremia*.
+dilema1 | .3 | Se ela abrisse, perdia o *vovô* de novo.
+dilema2 | .9 | Se não abrisse, perdia a *cidade* inteira.
+abre | .6 | Então, ela *abriu*.
+
+risada | 2.2 | E saiu aquela risada *grossa*, meio torta, com um *ronquinho* no final.
+engole | .7 | O Silêncio engoliu tudo. E *parou*.
+cocega | .5 | Fazia *cócega*!
+ri | .5 | Ele tentou *segurar*, tentou, mas não *conseguiu*!
+volta | .4 | E quem ri de boca *aberta*, meu amor, devolve *tudo*.
+volta2 | .4 | Voltou o sino, voltou o cachorro, voltou o *bebê*. É, o bebê *também*.
+rua | .9 | A risada do vovô passou pela *rua*, e todo mundo riu *junto*.
+
+vazio | .7 | Aí, a Luma olhou pro vidrinho. *Vazio*.
+elari | 1.5 | E ela riu também. E a risada dela saiu *igualzinha* à dele.
+nela | .8 | Nunca esteve no *pote*, meu amor. Sempre esteve *nela*.
+fim | .7 | E o Silêncio? Ah, ele arrumou um emprego na *biblioteca*.
+cta | 1.5 | E você? Que *som* você guardaria num vidrinho?
+dorme | 2.6 | Hum. *Dormiu*. Boa noite, meu amor.

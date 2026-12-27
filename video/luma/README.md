@@ -2,8 +2,10 @@
 
 Curta animado vertical (1080x1920, 30 qps), feito todo em código.
 
-- `roteiro.txt`: texto da narração, pausas e palavras em dourado
-- `gravar.py`: grava a narração (Qwen3-TTS Base) com a voz sintética de `voz_mae.wav` (ou `voz_pai.wav`)
+- `roteiro.txt`: texto da narração, pausas e palavras em dourado (versão ágil, com narrador)
+- `roteiro-dormir.txt`: versão de dormir, com a mãe na cama; copie sobre `roteiro.txt` para usar
+- `gravar.py`: grava a narração (Qwen3-TTS Base) com uma voz sintética de referência:
+  `voz_narrador.wav` (pronúncia brasileira neutra), `voz_mae.wav` ou `voz_pai.wav`; o `.txt` ao lado diz o que é falado nela
 - `narrar.py`: junta os trechos, alinha as palavras e escreve `tempos.json`
 - `riso.py`: risadas do vô e da Luma (Qwen3-TTS VoiceDesign)
 - `motor.js`, `cenarios.js`, `cenas.js`: personagens, cenários e planos
@@ -16,7 +18,7 @@ os pacotes npm `@fontsource/nunito` e `@fontsource/roboto-condensed`.
 
 ```
 mkdir -p $W/vid $W/voz
-python gravar.py $B voz_mae.wav $W/voz 0,1,2,3,4,5   # os 6 trechos do roteiro
+python gravar.py $B voz_narrador.wav $W/voz 0,1,2,3,4,5   # os 6 trechos do roteiro
 python riso.py $D $W
 python narrar.py $W/voz $W && python som.py $W
 export FONTES=<...>/node_modules/@fontsource
