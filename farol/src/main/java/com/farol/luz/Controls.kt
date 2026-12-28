@@ -113,7 +113,7 @@ fun Context.field(title: String, hintText: String, value: String, max: Int, chan
         })
     }.wide(10)).apply { wide(); setPadding(0, 0, 0, dp(8)) }
 
-fun Context.para(s: String) = label(s, 13.5f, MUTED).apply { setLineSpacing(0f, 1.15f) }.wide(8)
+fun Context.para(s: String) = label(s, 13.5f, MUTED).apply { setLineSpacing(0f, 1.15f); setPadding(0, 0, 0, dp(10)) }.wide(8)
 
 /** Escolha de cor: amostras prontas ou qualquer matiz e tom nos controles. */
 fun Context.palette(title: String, extra: Pair<String, () -> Unit>? = null, start: Int = AMBER, pick: (Int) -> Unit) {

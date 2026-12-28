@@ -24,7 +24,7 @@ val MOTION_GROUPS = listOf("Tudo", "Favoritas", "Suave", "Elástica", "Luz", "Di
 
 private val glide = PathInterpolator(.2f, .9f, .25f, 1f)
 /** Trecho da animação esticado para 0..1. */
-private fun part(f: Float, a: Float, b: Float) = ((f - a) / (b - a)).coerceIn(0f, 1f)
+fun part(f: Float, a: Float, b: Float) = ((f - a) / (b - a)).coerceIn(0f, 1f)
 private fun soft(end: Float, start: Float = 0f): (Float) -> Float = { glide.getInterpolation(part(it, start, end)) }
 /** Mola amortecida: passa do ponto e volta. Termina exatamente em 1. */
 fun spring(f: Float, turns: Float, damp: Float): Float = if (f >= 1f) 1f else 1 - exp(-damp * f) * cos(turns * 2 * PI.toFloat() * f) * (1 - f.pow(6))

@@ -57,7 +57,7 @@ class FarolService : AccessibilityService(), SensorEventListener {
                     act(state.screenOff(), viaSensor = true)
                 }
                 // Se o celular ainda não tinha travado, este aviso chega só porque a luz ligou a tela.
-                Intent.ACTION_USER_PRESENT -> if (!state.showing || lockedAtShow) unlocked()
+                Intent.ACTION_USER_PRESENT -> if (!state.showing || lockedAtShow) unlocked(greet = true)
                 Intent.ACTION_BATTERY_CHANGED -> {
                     val before = battery
                     battery = i.getIntExtra(BatteryManager.EXTRA_LEVEL, 0) * 100 / maxOf(1, i.getIntExtra(BatteryManager.EXTRA_SCALE, 100))
@@ -92,6 +92,8 @@ class FarolService : AccessibilityService(), SensorEventListener {
 
     override fun onServiceConnected() {
         prefs = Prefs(this)
+        // Até a 1.2 os pontos de não lidas vinham ligados; agora só aparecem para quem escolher.
+        if (!prefs.sp.contains("dotsOff")) prefs.sp.edit().putBoolean("dotsOff", true).apply { if (prefs.pill == 1) remove("pill") }.apply()
         island = Island(this, prefs)
         music = Music(this) { island.refresh() }
         controls = Controls(this) { island.panelChanged() }
@@ -162,7 +164,7 @@ class FarolService : AccessibilityService(), SensorEventListener {
     }
 
     private fun colors() = state.pending.values.toList()
-    private fun unlocked() { act(state.unlocked()); island.musicChanged() }
+    private fun unlocked(greet: Boolean = false) { act(state.unlocked()); if (!greet || !island.unlock()) island.musicChanged() }
 
     /** Com [viaSensor], espera a primeira leitura do sensor de proximidade antes de acender. */
     private fun act(a: Act, viaSensor: Boolean = false) {

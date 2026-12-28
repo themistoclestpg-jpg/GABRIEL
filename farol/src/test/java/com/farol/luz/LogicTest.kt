@@ -134,6 +134,11 @@ class LogicTest {
         for (i in 1..1000) assertTrue(kotlin.math.abs(bounce(i / 1000f) - bounce((i - 1) / 1000f)) < .01f) // sem salto
     }
 
+    @Test fun animationPartsStayInsideTheirWindow() {
+        assertEquals(0f, ease(.2f, .4f, .7f), 0f); assertEquals(1f, ease(.9f, .4f, .7f), 0f)
+        assertTrue(ease(.5f, .4f, .7f) in .01f..(.99f)); assertTrue(ease(.6f, .4f, .7f) > ease(.5f, .4f, .7f))
+    }
+
     @Test fun everyModelPointsToThingsThatExist() {
         for (m in MODELS) { assertTrue(m.name, m.theme >= 0 && m.motion >= 0 && m.layout in LAYOUTS.indices && m.shape in SHAPES.indices && m.group in 1 until MODEL_GROUPS.size) }
         assertEquals(MODELS.size, MODELS.map { it.name }.toSet().size); assertEquals(THEMES.size, THEMES.toSet().size)

@@ -138,18 +138,22 @@ class MainActivity : Activity() {
         body.addView(card(
             item(R.drawable.ic_palette, "Design da ilha", "Estilos prontos, posição, tamanho, vidro, cores e foto") { startActivity(Intent(this, IslandActivity::class.java)) },
             item(R.drawable.ic_speed, "Animação", "${MOTIONS[prefs.motion].name} · Velocidade ${prefs.animSpeed}%") { startActivity(Intent(this, IslandActivity::class.java).putExtra("tab", 2)) },
+            item(R.drawable.ic_lock, "Ao desbloquear", UNLOCKS[prefs.unlock]) { page("unlock") },
             item(R.drawable.ic_eye, "Visibilidade", "Pílula fixa, tela cheia e privacidade") { page("visible") },
             item(R.drawable.ic_camera, "Posição da câmera", "Alinhe a ilha e o anel com a sua câmera") { startActivity(Intent(this, CalibrateActivity::class.java)) },
         ).wide())
         body.addView(heading("Notificações e comportamento"))
         body.addView(card(
             item(R.drawable.ic_sound, "Notificações", "Quais apps aparecem e com que cor") { startActivity(Intent(this, AppsActivity::class.java)) },
+            item(R.drawable.ic_reply, "Responder pela notificação", replyState()) { page("quick") },
             item(R.drawable.ic_music, "Música e atividades", "Player, chamadas, timers, rotas e downloads") { page("live") },
             item(R.drawable.ic_alert, "Central de alertas", "Bateria, recarga, fone e som") { page("alerts") },
             item(R.drawable.ic_clock, "Tempo na tela", "Cartão fica ${prefs.seconds} segundos") { page("time") },
             item(R.drawable.ic_info, "Como usar", null) { page("help") },
         ).wide())
     }
+
+    private fun replyState() = if (!prefs.reply) "Desligado" else if (prefs.replyAt == 0) "Ligado · botão já no cartão" else "Ligado · ao ampliar o cartão"
 
     private fun tools() {
         title("Ferramentas")
@@ -161,7 +165,7 @@ class MainActivity : Activity() {
         body.addView(heading("Acesso rápido"))
         body.addView(card(
             item(R.drawable.ic_tools, "Painel de controle", "${prefs.panel.size} botões") { startActivity(Intent(this, PanelActivity::class.java)) },
-            item(R.drawable.ic_reply, "Resposta rápida", if (prefs.quick) listOf(prefs.quick1, prefs.quick2).filter { it.isNotBlank() }.joinToString(" · ") else "Desligada") { page("quick") },
+            item(R.drawable.ic_reply, "Responder pela notificação", replyState()) { page("quick") },
             item(R.drawable.ic_touch, "Gestos da ilha", "Toque: ${ACTIONS[prefs.gTap]}") { page("gestures") },
             item(R.drawable.ic_apps, "Linha de apps", if (prefs.row.isEmpty()) "Escolha até 5 apps" else "${prefs.row.size} apps") { startActivity(Intent(this, AppsActivity::class.java).putExtra("row", true)) },
         ).wide())

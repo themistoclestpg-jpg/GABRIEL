@@ -88,6 +88,24 @@ class Island(private val svc: AccessibilityService, private val prefs: Prefs) {
         later(3_000)
     }
 
+    /** Animação de boas-vindas ao desbloquear. Falso quando há algo mais importante na ilha. */
+    fun unlock(): Boolean {
+        val s = Hub.service ?: return false
+        if (prefs.unlock !in 1 until UNLOCKS.size || !prefs.island || !s.usable() || !resting && mode != Mode.FLASH) return false
+        if (s.lives.values.any { it.kind == Live.CALLING && it.key !in hiddenLives }) return false
+        val h = freshHole(); val tint = prefs.unlockTint(); val art = UnlockView(svc, prefs.unlock, tint, false)
+        if (prefs.unlockSize == 1) {
+            go(Mode.FLASH, pillView(h, 58, art.lp(svc.dp(26), svc.dp(26)), svc.label("Aberto", 13f, tint, true, 1)), pillRect(h, 58), tint)
+        } else {
+            val p = pillRect(h, 0); val w = maxOf(p.width() / 2, svc.dp(58).toFloat()); val size = svc.dp(74)
+            val to = RectF(h.cx - w, p.top, h.cx + w, p.bottom + size + svc.dp(14))
+            go(Mode.FLASH, FrameLayout(svc).apply { addView(art, FrameLayout.LayoutParams(size, size, Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL).apply { bottomMargin = svc.dp(12) }) }, to, tint)
+        }
+        if (prefs.haptic) root?.performHapticFeedback(if (Build.VERSION.SDK_INT >= 30) HapticFeedbackConstants.CONFIRM else HapticFeedbackConstants.VIRTUAL_KEY)
+        later(UNLOCK_MS + 650)
+        return true
+    }
+
     fun musicChanged() {
         when (mode) {
             Mode.NONE, Mode.IDLE, Mode.PILL -> base()
@@ -500,7 +518,7 @@ class Island(private val svc: AccessibilityService, private val prefs: Prefs) {
 
         override fun dispatchDraw(c: Canvas) {
             r.set(shown); r.offset(-ox, -oy)
-            val rad = minOf(r.height() / 2, mix(r.height() / 2, corner, card))
+            val rad = minOf(r.height() / 2, mix(minOf(r.height() / 2, context.dp(42).toFloat()), corner, card))
             // Com texto em cima, o vidro claro ganha fundo para continuar legível.
             val words = mode == Mode.PILL || mode == Mode.FLASH || mode == Mode.IDLE && (prefs.infoL > 0 || prefs.infoR > 0)
             val pill = pillSkin?.let { if (it.kind == CLEAR && words) shade else it }
@@ -637,17 +655,17 @@ class Island(private val svc: AccessibilityService, private val prefs: Prefs) {
         // No cabeçalho, a primeira linha divide a altura com a câmera.
         val top = if (plan == 4 && shape == 0 && cam.bottom > cardTop(h)) maxOf(svc.dp(6), (cam.cy - cardTop(h)).toInt() - maxOf(svc.dp(22), cam.h.toInt() + svc.dp(8)) / 2) else headroom(h) + if (plan == 1 && shape == 0) svc.dp(5) else 0
         v.setPadding(svc.dp(16), top, svc.dp(16), svc.dp(if (plan == 2) 12 else 16))
-        if (open) {
+        val reply = if (hidden || !prefs.reply) null else n.actions.firstOrNull { a -> a.remoteInputs?.any { it.allowFreeFormInput } == true }
+        if (open || reply != null && prefs.replyAt == 0) {
             val buttons = svc.row()
             fun add(b: View) = buttons.addView(b.lp(0, weight = 1f, l = if (buttons.childCount == 0) 0 else 8))
-            val reply = n.actions.firstOrNull { a -> a.remoteInputs?.any { it.allowFreeFormInput } == true }
-            if (reply != null && !hidden) add(svc.button("Responder", n.color, onColor(n.color)) { startReply(v, buttons, reply, n) })
-            n.actions.filter { it !== reply && it.remoteInputs.isNullOrEmpty() && it.actionIntent != null }.take(if (reply != null) 1 else 2).forEach { a ->
+            if (reply != null) add(svc.button("Responder", n.color, onColor(n.color)) { startReply(v, buttons, reply, n) })
+            n.actions.filter { it.remoteInputs.isNullOrEmpty() && it.actionIntent != null }.take(if (reply != null) 1 else 2).forEach { a ->
                 add(svc.button(a.title?.toString().orEmpty(), th.chip, th.ink) { launch(a.actionIntent); next() }.apply { maxLines = 1 })
             }
             if (buttons.childCount < 2) add(svc.button("Abrir", th.chip, th.ink) { open() })
             v.addView(buttons.wide(14))
-            if (reply != null && !hidden && prefs.quick) {
+            if (open && reply != null && prefs.quick) {
                 // Sugestões do próprio app, quando existem; senão, duas frases comuns.
                 val ideas = reply.remoteInputs.firstNotNullOfOrNull { it.choices }?.map { it.toString() }?.take(3) ?: listOf(prefs.quick1, prefs.quick2).filter { it.isNotBlank() }
                 val quick = svc.row()
@@ -662,7 +680,7 @@ class Island(private val svc: AccessibilityService, private val prefs: Prefs) {
     private fun onColor(c: Int) = if (Color.luminance(c) > .3f) INK else Color.WHITE
 
     private fun startReply(card: LinearLayout, buttons: View, a: android.app.Notification.Action, n: Notice) {
-        main.removeCallbacks(hide); replying = true
+        main.removeCallbacks(hide); replying = true; mode = Mode.OPEN
         val edit = EditText(svc).apply {
             hint = "Responder a ${n.title}"; setHintTextColor(theme.soft); setTextColor(theme.ink); textSize = 15f; maxLines = 3
             background = shape(theme.chip, svc.dp(22)); setPadding(svc.dp(16), svc.dp(10), svc.dp(16), svc.dp(10))

@@ -32,6 +32,10 @@ class Prefs(private val ctx: Context) {
 
     val theme get() = sp.getInt("theme", 0)
     val layout get() = sp.getInt("layout", 0)
+    /** Desenho ao desbloquear; índice de UNLOCKS, 0 desliga. */
+    val unlock get() = sp.getInt("unlock", 1)
+    val unlockSize get() = sp.getInt("unlockSize", 0)
+    val unlockColor get() = sp.getInt("unlockColor", 0)
     /** Silhueta do cartão; índice de SHAPES. */
     val shape get() = sp.getInt("shape", 0)
     // Personalização da ilha; medidas em dp.
@@ -62,6 +66,10 @@ class Prefs(private val ctx: Context) {
     val note: String get() = sp.getString("note", "").orEmpty()
     val countName: String get() = sp.getString("countName", "").orEmpty()
     val countAt get() = sp.getLong("countAt", 0)
+    /** Responder sem abrir o app. */
+    val reply get() = sp.getBoolean("reply", true)
+    /** 0 = botão já no cartão; 1 = só no cartão ampliado. */
+    val replyAt get() = sp.getInt("replyAt", 0)
     val quick get() = sp.getBoolean("quick", true)
     val quick1: String get() = sp.getString("quick1", "Ok 👍").orEmpty()
     val quick2: String get() = sp.getString("quick2", "Já te respondo").orEmpty()
@@ -76,7 +84,7 @@ class Prefs(private val ctx: Context) {
     val minBattery get() = sp.getInt("minBattery", 0)
     val remind get() = sp.getInt("remind", 0)
     val idle get() = sp.getBoolean("idle", true)
-    val pill get() = sp.getInt("pill", 1)
+    val pill get() = sp.getInt("pill", 0)
     val live get() = sp.getBoolean("live", true)
     val devices get() = sp.getBoolean("devices", true)
     val panel: List<String> get() = panelOrder(sp.getString("panel", null), TILES.map { it.id })

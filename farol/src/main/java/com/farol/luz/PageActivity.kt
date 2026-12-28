@@ -50,6 +50,28 @@ class PageActivity : Activity() {
     private fun page(title: String, vararg v: View) {
         frame.title(title); body.addView(label(title, 32f, bold = true).lp(l = 4, t = 8, b = 20)); body.addView(card(*v).wide())
     }
+    private fun unlock() {
+        frame.title("Ao desbloquear")
+        body.addView(label("Ao desbloquear", 32f, bold = true).lp(l = 4, t = 8)); body.addView(label("A ilha cresce com um desenho quando você desbloqueia o celular.", 14f, MUTED).lp(l = 4, t = 10, b = 8))
+        for (line in (1 until UNLOCKS.size).chunked(2)) body.addView(row().apply {
+            for (i in line) {
+                val on = i == prefs.unlock
+                addView(column(FrameLayout(context).apply { background = shape(0xFF000000.toInt(), dp(18)); addView(UnlockView(context, i, prefs.unlockTint(), true), FrameLayout.LayoutParams(dp(84), dp(84), android.view.Gravity.CENTER)) }.lp(-1, dp(116)),
+                    label(UNLOCKS[i], 15f, if (on) AMBER else TEXT, true, 1).lp(l = 8, t = 11)).apply {
+                    setPadding(dp(6), dp(6), dp(6), dp(13)); background = tappable(if (on) shape(PANEL, dp(24), AMBER, dp(2)) else Glass(dp(24).toFloat(), PANEL), dp(24))
+                    isSelected = on; contentDescription = UNLOCKS[i]; setOnClickListener { prefs.put("unlock", i); draw(); Hub.service?.island?.unlock() }
+                }.lp(0, weight = 1f, l = 4, r = 4))
+            }
+        }.wide(10))
+        body.addView(card(
+            toggle("Mostrar ao desbloquear", null, prefs.unlock > 0) { prefs.put("unlock", if (it) 1 else 0); draw() },
+            choices("Tamanho", UNLOCK_SIZES, prefs.unlockSize) { prefs.put("unlockSize", it); Hub.service?.island?.unlock() },
+            choices("Cor", UNLOCK_COLORS, prefs.unlockColor) { prefs.put("unlockColor", it); draw(); Hub.service?.island?.unlock() },
+            button("Testar na ilha", AMBER, INK) {
+                if (Hub.service?.island?.unlock() != true) android.widget.Toast.makeText(this, "Para testar, escolha um desenho e deixe a ilha ligada.", android.widget.Toast.LENGTH_LONG).show()
+            }.wide(14),
+            para("Só aparece se o celular usa bloqueio de tela. Chamadas e notificações passam na frente.")).wide(18))
+    }
     private fun act(s: String) { runCatching { startActivity(Intent(s)) } }
 
     private fun draw() {
@@ -87,10 +109,17 @@ class PageActivity : Activity() {
                     }.wide(10),
                 ).apply { if (at > 0) addView(button("Tirar a contagem", PANEL2, TEXT) { set("countAt", 0L); draw() }.wide(10)) }.wide(16))
             }
-            "quick" -> page("Resposta rápida",
-                flag("quick", "Mostrar respostas prontas", "Aparecem no cartão ampliado. Se o app sugerir respostas, elas têm preferência.", prefs.quick),
-                field("Primeira", "Deixe vazio para esconder", prefs.quick1, 30) { prefs.put("quick1", it) },
-                field("Segunda", "Deixe vazio para esconder", prefs.quick2, 30) { prefs.put("quick2", it) })
+            "quick" -> {
+                page("Responder pela notificação",
+                    toggle("Responder sem abrir o app", "Desligado, o cartão não mostra resposta nenhuma.", prefs.reply) { prefs.put("reply", it); draw() },
+                    para("Funciona nos apps que permitem resposta, como mensagens. Com o texto das mensagens escondido, o botão não aparece."))
+                if (prefs.reply) body.addView(card(
+                    choices("Botão Responder", listOf("Já no cartão", "Só ao ampliar"), prefs.replyAt) { prefs.put("replyAt", it) },
+                    toggle("Respostas prontas", "Aparecem no cartão ampliado. Se o app sugerir respostas, elas têm preferência.", prefs.quick) { prefs.put("quick", it); draw() },
+                ).apply {
+                    if (prefs.quick) { addView(field("Primeira", "Deixe vazio para esconder", prefs.quick1, 30) { prefs.put("quick1", it) }); addView(field("Segunda", "Deixe vazio para esconder", prefs.quick2, 30) { prefs.put("quick2", it) }) }
+                }.wide(16))
+            }
             "gestures" -> page("Gestos da ilha",
                 choices("Tocar", ACTIONS, prefs.gTap) { prefs.put("gTap", it) }, choices("Segurar", ACTIONS, prefs.gHold) { prefs.put("gHold", it) },
                 choices("Deslizar para o lado", ACTIONS, prefs.gSide) { prefs.put("gSide", it) }, choices("Deslizar para baixo", ACTIONS, prefs.gDown) { prefs.put("gDown", it) },
@@ -131,6 +160,7 @@ class PageActivity : Activity() {
                 link("Acessibilidade", "Apps instalados, Farol") { act(Settings.ACTION_ACCESSIBILITY_SETTINGS) },
                 link("Brilho e rotação", "Só para usar esses controles no painel") { runCatching { startActivity(Intent(Settings.ACTION_MANAGE_WRITE_SETTINGS, Uri.parse("package:$packageName"))) } },
                 link("Informações do app", "Três pontos, Permitir configurações restritas") { runCatching { startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:$packageName"))) } })
+            "unlock" -> unlock()
             "popup" -> page("Aviso do Android",
                 para("O pop-up do próprio celular pode aparecer junto com a ilha. Em aparelhos Samsung, abra Configurações, Notificações, Estilo de pop-up e escolha Breve."),
                 button("Abrir Configurações", AMBER, INK) { act(Settings.ACTION_SETTINGS) }.wide(14))
