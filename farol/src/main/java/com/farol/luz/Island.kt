@@ -493,6 +493,7 @@ class Island(private val svc: AccessibilityService, private val prefs: Prefs) {
             content = v; box.set(b)
             if (v != null) addView(v)
         }
+        fun fit(b: RectF) = box.set(b)
         fun dropOld() { old?.let { removeView(it) }; old = null }
 
         fun update() {
@@ -647,41 +648,36 @@ class Island(private val svc: AccessibilityService, private val prefs: Prefs) {
     private fun noticeView(n: Notice, h: Hole, open: Boolean): View {
         val hidden = prefs.hideText; val plan = prefs.layout; val th = theme
         val title = if (hidden) appName(n) else n.title; val text = if (hidden) "Nova notificação" else n.text
-        val v = svc.noticeBody(plan, title, text, appName(n), n.color, if (hidden) null else n.icon, n.appIcon, th, open, cam.w.toInt() + svc.dp(24), maxOf(svc.dp(22), cam.h.toInt() + svc.dp(8)))
+        val size = prefs.noticeSize(); val z = svc.zoomed(size.zoom)
+        val v = z.noticeBody(plan, title, text, appName(n), n.color, if (hidden) null else n.icon, n.appIcon, th, open, cam.w.toInt() + svc.dp(24), maxOf(svc.dp(22), cam.h.toInt() + svc.dp(8)), size.lines)
         // No cabeçalho, a primeira linha divide a altura com a câmera.
         val top = if (plan == 4 && shape == 0 && cam.bottom > cardTop(h)) maxOf(svc.dp(6), (cam.cy - cardTop(h)).toInt() - maxOf(svc.dp(22), cam.h.toInt() + svc.dp(8)) / 2) else headroom(h) + if (plan == 1 && shape == 0) svc.dp(5) else 0
-        v.setPadding(svc.dp(16), top, svc.dp(16), svc.dp(if (plan == 2) 12 else 16))
-        val reply = if (hidden || !prefs.reply) null else n.actions.firstOrNull { a -> a.remoteInputs?.any { it.allowFreeFormInput } == true }
-        if (open || reply != null && prefs.replyAt == 0) {
-            val buttons = svc.row()
-            fun add(b: View) = buttons.addView(b.lp(0, weight = 1f, l = if (buttons.childCount == 0) 0 else 8))
-            if (reply != null) add(svc.button("Responder", n.color, onColor(n.color)) { startReply(v, buttons, reply, n) })
-            n.actions.filter { it.remoteInputs.isNullOrEmpty() && it.actionIntent != null }.take(if (reply != null) 1 else 2).forEach { a ->
-                add(svc.button(a.title?.toString().orEmpty(), th.chip, th.ink) { launch(a.actionIntent); next() }.apply { maxLines = 1 })
-            }
-            if (buttons.childCount < 2) add(svc.button("Abrir", th.chip, th.ink) { open() })
-            v.addView(buttons.wide(14))
-            if (open && reply != null && prefs.quick) {
-                // Sugestões do próprio app, quando existem; senão, duas frases comuns.
-                val ideas = reply.remoteInputs.firstNotNullOfOrNull { it.choices }?.map { it.toString() }?.take(3) ?: listOf(prefs.quick1, prefs.quick2).filter { it.isNotBlank() }
-                val quick = svc.row()
-                ideas.forEachIndexed { i, t -> quick.addView(svc.button(t, th.chip, th.ink) { if (sendReply(reply, t)) next() }.apply { maxLines = 1; textSize = 13f }.lp(0, weight = 1f, l = if (i == 0) 0 else 8)) }
-                v.addView(quick.wide(8))
-            }
+        // No cabeçalho, a folga vai toda para baixo: a primeira linha acompanha a câmera.
+        val up = if (plan == 4 && shape == 0) 0 else svc.dp(size.h / 2)
+        v.setPadding(z.dp(16), top + up, z.dp(16), z.dp(if (plan == 2) 12 else 16) + svc.dp(size.h) - up)
+        val reply = if ((hidden || !prefs.reply) && n.trial == null) null else n.actions.firstOrNull { a -> a.remoteInputs?.any { it.allowFreeFormInput } == true }
+        if (open || reply != null && (prefs.replyAt == 0 || n.trial != null)) {
+            val spec = n.trial ?: prefs.replySpec()
+            val extras = n.actions.filter { it.remoteInputs.isNullOrEmpty() && it.actionIntent != null }.take(if (reply != null) 1 else 2)
+                .mapTo(ArrayList()) { a -> Extra(a.title?.toString().orEmpty(), false) { launch(a.actionIntent); next() } }
+            if (extras.size + (if (reply != null) 1 else 0) < 2) extras += Extra("Abrir", true) { open() }
+            // Sugestões do próprio app, quando existem; senão, duas frases comuns.
+            val ideas = if (reply == null || !prefs.quick) emptyList() else reply.remoteInputs.firstNotNullOfOrNull { it.choices }?.map { it.toString() }?.take(3) ?: listOf(prefs.quick1, prefs.quick2).filter { it.isNotBlank() }
+            lateinit var bar: View
+            bar = z.replyBar(spec, n.title.substringBefore(' '), n.color, th, ideas, extras, open, reply?.let { a -> { startReply(v, bar, a, n, spec) } }) { t -> if (sendReply(reply!!, t)) next() }
+            v.addView(bar.wide(14))
         }
         return v
     }
 
     private fun appName(n: Notice) = runCatching { svc.packageManager.run { getApplicationLabel(getApplicationInfo(n.pkg, 0)).toString() } }.getOrDefault("Notificação")
-    private fun onColor(c: Int) = if (Color.luminance(c) > .3f) INK else Color.WHITE
 
-    private fun startReply(card: LinearLayout, buttons: View, a: android.app.Notification.Action, n: Notice) {
+    private fun startReply(card: LinearLayout, bar: View, a: android.app.Notification.Action, n: Notice, spec: ReplySpec) {
         main.removeCallbacks(hide); replying = true; mode = Mode.OPEN
-        val edit = EditText(svc).apply {
-            hint = "Responder a ${n.title}"; setHintTextColor(theme.soft); setTextColor(theme.ink); textSize = 15f; maxLines = 3
-            background = shape(theme.chip, svc.dp(22)); setPadding(svc.dp(16), svc.dp(10), svc.dp(16), svc.dp(10))
-            inputType = EditorInfo.TYPE_CLASS_TEXT or EditorInfo.TYPE_TEXT_FLAG_CAP_SENTENCES
-            imeOptions = EditorInfo.IME_ACTION_SEND
+        val edit = EditText(card.context).apply {
+            hint = "Responder a ${n.title}"; maxLines = 3
+            inputType = EditorInfo.TYPE_CLASS_TEXT or EditorInfo.TYPE_TEXT_FLAG_CAP_SENTENCES or EditorInfo.TYPE_TEXT_FLAG_MULTI_LINE
+            imeOptions = EditorInfo.IME_ACTION_SEND; setRawInputType(EditorInfo.TYPE_CLASS_TEXT or EditorInfo.TYPE_TEXT_FLAG_CAP_SENTENCES)
         }
         fun send() {
             val text = edit.text.toString().trim(); if (text.isEmpty()) return
@@ -689,16 +685,44 @@ class Island(private val svc: AccessibilityService, private val prefs: Prefs) {
             next()
         }
         edit.setOnEditorActionListener { _, id, _ -> if (id == EditorInfo.IME_ACTION_SEND) { send(); true } else false }
-        card.removeView(buttons)
-        card.addView(svc.row(
-            Glyph(svc, Glyph.CLOSE, "Cancelar resposta", 40, theme.ink) { next() },
-            edit.lp(0, weight = 1f, l = 4, r = 8),
-            svc.button("Enviar", n.color, onColor(n.color)) { send() }).wide(14))
+        // Enter de teclado físico envia; com Shift, pula linha.
+        edit.setOnKeyListener { _, k, e -> if (k == KeyEvent.KEYCODE_ENTER && !e.isShiftPressed) { if (e.action == KeyEvent.ACTION_DOWN && e.repeatCount == 0) send(); true } else false }
+        card.removeView(bar)
+        card.addView(card.context.replyWrite(spec, n.color, theme, edit, { next() }) { send() }.wide(14))
+        // O cartão acompanha o que está sendo escrito.
+        edit.addTextChangedListener(object : android.text.TextWatcher {
+            override fun afterTextChanged(e: android.text.Editable) { edit.post { if (replying) fit(card) } }
+            override fun beforeTextChanged(s: CharSequence?, a: Int, b: Int, c: Int) {}
+            override fun onTextChanged(s: CharSequence?, a: Int, b: Int, c: Int) {}
+        })
+        fit(card)
         focusable(true)
         edit.requestFocus()
         // O teclado só aceita abrir depois que a janela ganha o foco.
         main.postDelayed({ svc.getSystemService(InputMethodManager::class.java).showSoftInput(edit, 0) }, 200)
     }
+
+    /** Ajusta a altura do cartão aberto ao conteúdo, sem trocar o conteúdo. */
+    private fun fit(card: View) {
+        val r = root ?: return; if (r.content !== card) return
+        val end = cardRect(card, hole); if (anim == null && end == target) return
+        anim?.cancel(); r.dropOld(); r.fx = null; r.fxAt = 1f; r.fade = 1f; r.card = 1f; notice?.let { r.tint = it.color }
+        val from = RectF(r.shown); target = end; r.fit(end); place(r, RectF(from).apply { union(end) })
+        anim = ValueAnimator.ofFloat(0f, 1f).apply {
+            duration = 180; interpolator = android.view.animation.DecelerateInterpolator()
+            addUpdateListener { val f = it.animatedFraction; r.shown.set(mix(from.left, end.left, f), mix(from.top, end.top, f), mix(from.right, end.right, f), mix(from.bottom, end.bottom, f)); r.update() }
+            addListener(object : android.animation.AnimatorListenerAdapter() {
+                var cancelled = false
+                override fun onAnimationCancel(a: android.animation.Animator) { cancelled = true }
+                override fun onAnimationEnd(a: android.animation.Animator) { if (!cancelled) { anim = null; place(r, end) } }
+            })
+            start()
+        }
+    }
+
+    /** Fim do teste de resposta: confirma na própria ilha e some sozinho. */
+    fun answered(text: String) = show(Notice("teste", svc.packageName, "Teste concluído", "Você respondeu: $text", 0xFF2FBF71.toInt(),
+        null, svc.packageManager.getApplicationIcon(svc.packageName), null, false, emptyList()))
 
     private var sentAt = 0L
     private fun sendReply(a: android.app.Notification.Action, text: String): Boolean {

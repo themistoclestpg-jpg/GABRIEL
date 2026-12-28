@@ -144,6 +144,17 @@ class LogicTest {
         assertEquals(UNLOCK_MODELS.size, UNLOCK_MODELS.map { it.name }.toSet().size); assertEquals(UNLOCK_MODELS.size, UNLOCK_MODELS.map { it.spec }.toSet().size)
     }
 
+    @Test fun noticeSizesFitTheSliders() {
+        for ((n, s) in NOTICE_SIZES) assertTrue(n, s.w in 60..100 && s.h in 0..80 && s.zoom in 75..140 && s.lines in 1..6)
+        assertEquals(NOTICE_SIZES.size, NOTICE_SIZES.map { it.second }.toSet().size); assertTrue(NOTICE_SIZES.any { it.second == NoticeSize() })
+    }
+
+    @Test fun everyReplyModelPointsToThingsThatExist() {
+        for (m in REPLY_MODELS) { val s = m.spec; assertTrue(m.name, s.form in REPLY_FORMS.indices && s.write in REPLY_WRITES.indices && s.fill in REPLY_FILLS.indices && s.color in REPLY_COLORS.indices && s.h in 34..64 && s.w in 40..100 && s.round in 0..32) }
+        assertEquals(REPLY_MODELS.size, REPLY_MODELS.map { it.name }.toSet().size); assertEquals(REPLY_MODELS.size, REPLY_MODELS.map { it.spec }.toSet().size)
+        assertEquals(REPLY_FORMS.size, REPLY_MODELS.map { it.spec.form }.toSet().size)
+    }
+
     @Test fun everyModelPointsToThingsThatExist() {
         for (m in MODELS) { assertTrue(m.name, m.theme >= 0 && m.motion >= 0 && m.layout in LAYOUTS.indices && m.shape in SHAPES.indices && m.group in 1 until MODEL_GROUPS.size) }
         assertEquals(MODELS.size, MODELS.map { it.name }.toSet().size); assertEquals(THEMES.size, THEMES.toSet().size)

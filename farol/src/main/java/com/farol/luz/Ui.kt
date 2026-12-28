@@ -73,8 +73,12 @@ class Glyph(ctx: Context, var kind: Int, name: String, size: Int = 48, color: In
             PLAY -> tri(-s * .65f, s * 1.5f)
             PAUSE -> for (x in listOf(-s * .75f, s * .3f)) c.drawRoundRect(x, -s * .9f, x + s * .45f, s * .9f, 2f, 2f, p)
             NEXT, PREV -> { if (kind == PREV) c.scale(-1f, 1f); tri(-s * .8f, s * 1.2f); c.drawRect(s * .65f, -s * .8f, s * .75f, s * .8f, p) }
+            SEND -> { p.style = Paint.Style.STROKE; val k = s * .75f; c.drawLine(0f, k, 0f, -k, p); c.drawLine(-k * .8f, -k * .15f, 0f, -k, p); c.drawLine(k * .8f, -k * .15f, 0f, -k, p) }
+            OPEN -> { p.style = Paint.Style.STROKE; val k = s * .6f; c.drawLine(-k, k, k, -k, p); c.drawLine(-k * .4f, -k, k, -k, p); c.drawLine(k, k * .4f, k, -k, p) }
+            REPLY -> { p.style = Paint.Style.STROKE; val k = s * .8f
+                c.drawPath(Path().apply { moveTo(-k * .3f, -k * .8f); lineTo(-k, -k * .1f); lineTo(-k * .3f, k * .6f); moveTo(-k, -k * .1f); lineTo(k * .2f, -k * .1f); quadTo(k, -k * .1f, k, k * .8f) }, p) }
             CLOSE -> { p.style = Paint.Style.STROKE; val k = s * .6f; c.drawLine(-k, -k, k, k, p); c.drawLine(-k, k, k, -k, p) }
         }
     }
-    companion object { const val PLAY = 0; const val PAUSE = 1; const val NEXT = 2; const val PREV = 3; const val CLOSE = 4 }
+    companion object { const val PLAY = 0; const val PAUSE = 1; const val NEXT = 2; const val PREV = 3; const val CLOSE = 4; const val SEND = 5; const val OPEN = 6; const val REPLY = 7 }
 }

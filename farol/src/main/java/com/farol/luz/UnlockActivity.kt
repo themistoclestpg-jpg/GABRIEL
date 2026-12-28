@@ -49,9 +49,9 @@ val UNLOCK_MODELS = listOf(
 
 class UnlockPiece(val view: FrameLayout, val art: UnlockView, val w: Float, val h: Float)
 
-/** Fundo próprio da animação, com o mesmo desenho dos cartões. */
+/** Fundo com o mesmo desenho dos cartões, para a animação e as prévias. */
 @SuppressLint("ViewConstructor")
-private class UnlockBack(ctx: Context, private val theme: Theme, private val tint: Int) : View(ctx) {
+class CardBack(ctx: Context, private val theme: Theme, private val tint: Int, private val corner: Float = ctx.dp(42).toFloat()) : View(ctx) {
     private val p = Paint(Paint.ANTI_ALIAS_FLAG); private val r = RectF(); private val d = resources.displayMetrics.density
     override fun onDraw(c: Canvas) {
         // Passa um pouco da borda: a mola abre mais que o tamanho final por um instante.
@@ -59,7 +59,7 @@ private class UnlockBack(ctx: Context, private val theme: Theme, private val tin
         val moves = theme.art?.moves == true
         paintTheme(c, r, p, theme, tint, if (moves) SystemClock.uptimeMillis() % 3_600_000 / 1000f else 2.3f)
         p.reset(); p.isAntiAlias = true; p.style = Paint.Style.STROKE; p.strokeWidth = 1.2f * d; r.set(0f, 0f, width.toFloat(), height.toFloat()); theme.line(p, r, tint, 1f)
-        r.inset(.6f * d, .6f * d); val q = minOf(r.height() / 2, 42 * d); c.drawRoundRect(r, q, q, p)
+        r.inset(.6f * d, .6f * d); val q = minOf(r.height() / 2, corner); c.drawRoundRect(r, q, q, p)
         if (moves) postInvalidateDelayed(50)
     }
 }
@@ -71,7 +71,7 @@ fun Context.unlockPiece(u: UnlockSpec, pillW: Float, pillH: Float, camW: Float, 
     val length = (u.time * 100L - 650).coerceIn(500L, 1_800L)
     val art = UnlockView(this, u.kind, u.tint, ink, Color.luminance(ink) > .5f, length)
     val box = FrameLayout(this).apply { clipChildren = false; clipToPadding = false }
-    if (theme != null) box.addView(UnlockBack(this, theme, u.tint), FrameLayout.LayoutParams(MATCH_PARENT, MATCH_PARENT))
+    if (theme != null) box.addView(CardBack(this, theme, u.tint), FrameLayout.LayoutParams(MATCH_PARENT, MATCH_PARENT))
     val size = dp(74 * u.zoom / 100f); val words = u.text.ifBlank { if (u.form == 1) "Aberto" else "Olá!" }
     val w: Float; val h: Float
     when (u.form) {

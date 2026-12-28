@@ -22,6 +22,8 @@ A assinatura usa `farol.keystore` e `farol.properties` na raiz do repositório. 
 | `FarolService.kt`, `NotifService.kt` | Acessibilidade, sensores e leitura de notificações |
 | `Island.kt` | A ilha: modos, gestos e desenho |
 | `Unlock.kt`, `UnlockActivity.kt` | Desenhos, modelos e edição da animação de desbloqueio |
+| `NoticeSize.kt` | Tamanho do cartão de notificação |
+| `Reply.kt` | Modelos, tamanho e teste da resposta pela notificação |
 | `Models.kt` | Modelos prontos de notificação, silhuetas do cartão e prévias |
 | `Skins.kt`, `Theme.kt`, `Motion.kt` | Estilos de pílula, de cartão e animações de abertura |
 | `LightActivity.kt`, `LightView.kt` | Luz na tela preta |

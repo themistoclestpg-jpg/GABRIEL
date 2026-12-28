@@ -87,17 +87,6 @@ class PageActivity : Activity() {
                     }.wide(10),
                 ).apply { if (at > 0) addView(button("Tirar a contagem", PANEL2, TEXT) { set("countAt", 0L); draw() }.wide(10)) }.wide(16))
             }
-            "quick" -> {
-                page("Responder pela notificação",
-                    toggle("Responder sem abrir o app", "Desligado, o cartão não mostra resposta nenhuma.", prefs.reply) { prefs.put("reply", it); draw() },
-                    para("Funciona nos apps que permitem resposta, como mensagens. Com o texto das mensagens escondido, o botão não aparece."))
-                if (prefs.reply) body.addView(card(
-                    choices("Botão Responder", listOf("Já no cartão", "Só ao ampliar"), prefs.replyAt) { prefs.put("replyAt", it) },
-                    toggle("Respostas prontas", "Aparecem no cartão ampliado. Se o app sugerir respostas, elas têm preferência.", prefs.quick) { prefs.put("quick", it); draw() },
-                ).apply {
-                    if (prefs.quick) { addView(field("Primeira", "Deixe vazio para esconder", prefs.quick1, 30) { prefs.put("quick1", it) }); addView(field("Segunda", "Deixe vazio para esconder", prefs.quick2, 30) { prefs.put("quick2", it) }) }
-                }.wide(16))
-            }
             "gestures" -> page("Gestos da ilha",
                 choices("Tocar", ACTIONS, prefs.gTap) { prefs.put("gTap", it) }, choices("Segurar", ACTIONS, prefs.gHold) { prefs.put("gHold", it) },
                 choices("Deslizar para o lado", ACTIONS, prefs.gSide) { prefs.put("gSide", it) }, choices("Deslizar para baixo", ACTIONS, prefs.gDown) { prefs.put("gDown", it) },

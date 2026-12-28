@@ -18,6 +18,8 @@ class Notice(
     val key: String, val pkg: String, val title: String, val text: String, val color: Int,
     val icon: Drawable?, val appIcon: Drawable?, val open: PendingIntent?, val autoCancel: Boolean,
     val actions: List<Notification.Action>,
+    /** Modelo de resposta em teste; nulo = o escolhido nos ajustes. */
+    val trial: ReplySpec? = null,
 )
 
 /** Atividade em andamento: chamada, timer, rota ou download. */

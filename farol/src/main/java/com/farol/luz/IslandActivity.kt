@@ -90,7 +90,7 @@ class IslandActivity : Activity() {
         page.addView(card(
             choices("Silhueta", SHAPES, prefs.shape) { set("shape", it) },
             choices("Formato", LAYOUTS, prefs.layout) { set("layout", it) },
-            slider("Largura", 60, 100, prefs.cardW, { "$it%" }) { set("cardW", it) },
+            link("Tamanho", "Largura, altura, letras e linhas") { startActivity(Intent(this, NoticeSizeActivity::class.java)) },
             slider("Cantos", 0, 44, prefs.corner, { "$it" }) { set("corner", it) },
             link("Foto no fundo", if (Photo.get(this) == null) "Escolher uma imagem do celular" else "Trocar a imagem") { choosePhoto() },
         ).wide(12))
@@ -164,6 +164,6 @@ class IslandActivity : Activity() {
     }
 
     private companion object {
-        val KEYS = listOf("ix", "iy", "pillW", "pillH", "cardW", "corner", "opacity", "pillSkin", "pillMove", "motion", "animSpeed", "theme", "border", "borderW", "color1", "color2", "pill", "layout", "shape")
+        val KEYS = listOf("ix", "iy", "pillW", "pillH", "cardW", "noticeH", "noticeZoom", "noticeLines", "corner", "opacity", "pillSkin", "pillMove", "motion", "animSpeed", "theme", "border", "borderW", "color1", "color2", "pill", "layout", "shape")
     }
 }

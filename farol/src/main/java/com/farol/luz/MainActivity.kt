@@ -145,7 +145,8 @@ class MainActivity : Activity() {
         body.addView(heading("Notificações e comportamento"))
         body.addView(card(
             item(R.drawable.ic_sound, "Notificações", "Quais apps aparecem e com que cor") { startActivity(Intent(this, AppsActivity::class.java)) },
-            item(R.drawable.ic_reply, "Responder pela notificação", replyState()) { page("quick") },
+            item(R.drawable.ic_tune, "Tamanho das notificações", "${NOTICE_SIZES.firstOrNull { it.second == prefs.noticeSize() }?.first ?: "Do seu jeito"} · largura, altura, letras e linhas") { startActivity(Intent(this, NoticeSizeActivity::class.java)) },
+            item(R.drawable.ic_reply, "Responder pela notificação", replyState()) { startActivity(Intent(this, ReplyActivity::class.java)) },
             item(R.drawable.ic_music, "Música e atividades", "Player, chamadas, timers, rotas e downloads") { page("live") },
             item(R.drawable.ic_alert, "Central de alertas", "Bateria, recarga, fone e som") { page("alerts") },
             item(R.drawable.ic_clock, "Tempo na tela", "Cartão fica ${prefs.seconds} segundos") { page("time") },
@@ -153,7 +154,7 @@ class MainActivity : Activity() {
         ).wide())
     }
 
-    private fun replyState() = if (!prefs.reply) "Desligado" else if (prefs.replyAt == 0) "Ligado · botão já no cartão" else "Ligado · ao ampliar o cartão"
+    private fun replyState() = if (!prefs.reply) "Desligado" else "${REPLY_MODELS.firstOrNull { it.spec == prefs.replySpec() }?.name ?: "Do seu jeito"} · modelos, tamanho e teste"
 
     private fun tools() {
         title("Ferramentas")
@@ -165,7 +166,7 @@ class MainActivity : Activity() {
         body.addView(heading("Acesso rápido"))
         body.addView(card(
             item(R.drawable.ic_tools, "Painel de controle", "${prefs.panel.size} botões") { startActivity(Intent(this, PanelActivity::class.java)) },
-            item(R.drawable.ic_reply, "Responder pela notificação", replyState()) { page("quick") },
+            item(R.drawable.ic_reply, "Responder pela notificação", replyState()) { startActivity(Intent(this, ReplyActivity::class.java)) },
             item(R.drawable.ic_touch, "Gestos da ilha", "Toque: ${ACTIONS[prefs.gTap]}") { page("gestures") },
             item(R.drawable.ic_apps, "Linha de apps", if (prefs.row.isEmpty()) "Escolha até 5 apps" else "${prefs.row.size} apps") { startActivity(Intent(this, AppsActivity::class.java).putExtra("row", true)) },
         ).wide())

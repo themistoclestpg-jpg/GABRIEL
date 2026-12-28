@@ -78,11 +78,11 @@ fun Context.initial(name: String, color: Int): Drawable {
 }
 
 /** Conteúdo do cartão de notificação. A ilha e as prévias usam a mesma montagem. */
-fun Context.noticeBody(plan: Int, title: String, text: String, app: String, color: Int, icon: Drawable?, appIcon: Drawable?, th: Theme, open: Boolean, camW: Int, headH: Int): LinearLayout {
+fun Context.noticeBody(plan: Int, title: String, text: String, app: String, color: Int, icon: Drawable?, appIcon: Drawable?, th: Theme, open: Boolean, camW: Int, headH: Int, rows: Int = 2): LinearLayout {
     val small = plan == 2
     val face = picture(if (plan == 1 || plan >= 4) icon ?: initial(title, color) else icon ?: appIcon, if (small) 26 else 44, if (small) 13 else 22)
     val name = label(title, 15.5f, th.ink, true, 1)
-    val body = label(text, 14f, th.soft, lines = if (open) 8 else if (small) 1 else 2).apply { setLineSpacing(0f, 1.12f) }
+    val body = label(text, 14f, th.soft, lines = if (open) maxOf(8, rows) else if (small) maxOf(1, rows - 1) else rows).apply { setLineSpacing(0f, 1.12f) }
     val texts = { column(name, body.wide(4)) }
     val badge = if (icon != null || plan >= 5) picture(appIcon, if (plan == 5) 28 else 22, if (plan == 5) 8 else 6) else null
     return when (plan) {

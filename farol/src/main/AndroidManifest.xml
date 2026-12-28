@@ -28,6 +28,8 @@
         <activity android:name=".IslandActivity" android:exported="false" android:screenOrientation="portrait" android:windowSoftInputMode="adjustResize" />
         <activity android:name=".PageActivity" android:exported="false" android:screenOrientation="portrait" android:windowSoftInputMode="adjustResize" />
         <activity android:name=".UnlockActivity" android:exported="false" android:screenOrientation="portrait" />
+        <activity android:name=".NoticeSizeActivity" android:exported="false" android:screenOrientation="portrait" />
+        <activity android:name=".ReplyActivity" android:exported="false" android:screenOrientation="portrait" android:windowSoftInputMode="adjustResize" />
         <activity android:name=".ModelsActivity" android:exported="false" android:screenOrientation="portrait" />
         <activity android:name=".PanelActivity" android:exported="false" android:screenOrientation="portrait" />
         <activity android:name=".CalibrateActivity" android:exported="false" android:screenOrientation="portrait"

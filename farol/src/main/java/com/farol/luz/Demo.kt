@@ -29,6 +29,6 @@ fun sendDemo(ctx: Context, text: String = "Oi! Segure a ilha para ampliar e resp
 class TestReply : BroadcastReceiver() {
     override fun onReceive(c: Context, i: Intent) {
         val said = RemoteInput.getResultsFromIntent(i)?.getCharSequence("texto") ?: return
-        sendDemo(c, "Resposta recebida: $said")
+        if (i.action == "trial") Hub.service?.island?.answered(said.toString()) else sendDemo(c, "Resposta recebida: $said")
     }
 }
