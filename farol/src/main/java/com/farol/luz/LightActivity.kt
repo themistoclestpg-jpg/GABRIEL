@@ -13,7 +13,6 @@ class LightActivity : Activity() {
     private lateinit var view: LightView
     private lateinit var prefs: Prefs
     private var since = 0L
-    private val test get() = intent.getBooleanExtra("test", false)
 
     override fun onCreate(b: Bundle?) {
         super.onCreate(b)
@@ -22,26 +21,24 @@ class LightActivity : Activity() {
         window.attributes = window.attributes.apply { screenBrightness = prefs.brightness.coerceIn(1, 100) / 100f }
         view = LightView(this)
         view.contentDescription = "Luz de notificação. Toque para apagar."
-        view.setOnClickListener { if (test) finish() else Hub.service?.dismissLight() ?: finish() }
+        view.setOnClickListener { Hub.service?.dismissLight() ?: finish() }
         setContentView(view)
         if (Build.VERSION.SDK_INT >= 31) view.setOnApplyWindowInsetsListener { v, i ->
             i.getRoundedCorner(RoundedCorner.POSITION_TOP_LEFT)?.let { view.corner = it.radius.toFloat() }
             v.onApplyWindowInsets(i)
         }
         immersive()
-        if (test) refresh(listOf(prefs.colorOf(packageName))) else {
-            val s = Hub.service
-            if (s == null || !s.state.showing) { finish(); return }
-            current = this
-            refresh(s.state.pending.values.toList())
-        }
+        val s = Hub.service
+        if (s == null || !s.state.showing) { finish(); return }
+        current = this
+        refresh(s.state.pending.values.toList())
     }
 
     /** Também chamado quando chega ou sai uma notificação com a luz já acesa. */
     fun refresh(colors: List<Int>) {
         since = SystemClock.elapsedRealtime()
         view.hole = prefs.hole(); view.place = prefs.place; view.style = prefs.style
-        view.blink = prefs.blink && !test
+        view.blink = prefs.blink
         view.colors = colors.asReversed().distinct()
         view.onFrame = { frame() }
         view.restart()
@@ -51,7 +48,6 @@ class LightActivity : Activity() {
 
     private fun frame(): Boolean {
         val spent = SystemClock.elapsedRealtime() - since
-        if (test) { if (spent > 12_000) { finish(); return false }; return true }
         val limit = prefs.minutes * 60_000L
         if ((limit > 0 && spent > limit) || prefs.inQuietNow()) {
             view.post { Hub.service?.timeoutLight() ?: finish() }
