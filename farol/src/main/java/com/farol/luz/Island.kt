@@ -93,16 +93,12 @@ class Island(private val svc: AccessibilityService, private val prefs: Prefs) {
         val s = Hub.service ?: return false
         if (prefs.unlock !in 1 until UNLOCKS.size || !prefs.island || !s.usable() || !resting && mode != Mode.FLASH) return false
         if (s.lives.values.any { it.kind == Live.CALLING && it.key !in hiddenLives }) return false
-        val h = freshHole(); val tint = prefs.unlockTint(); val art = UnlockView(svc, prefs.unlock, tint, false)
-        if (prefs.unlockSize == 1) {
-            go(Mode.FLASH, pillView(h, 58, art.lp(svc.dp(26), svc.dp(26)), svc.label("Aberto", 13f, tint, true, 1)), pillRect(h, 58), tint)
-        } else {
-            val p = pillRect(h, 0); val w = maxOf(p.width() / 2, svc.dp(58).toFloat()); val size = svc.dp(74)
-            val to = RectF(h.cx - w, p.top, h.cx + w, p.bottom + size + svc.dp(14))
-            go(Mode.FLASH, FrameLayout(svc).apply { addView(art, FrameLayout.LayoutParams(size, size, Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL).apply { bottomMargin = svc.dp(12) }) }, to, tint)
-        }
+        val h = freshHole(); val u = prefs.unlockSpec(); val p = pillRect(h, 0)
+        val made = svc.unlockPiece(u, p.width(), p.height(), h.w, screenW - svc.dp(16f).toFloat())
+        val gap = svc.dp(4).toFloat(); val l = (h.cx - made.w / 2).coerceIn(gap, maxOf(gap, screenW - made.w - gap))
+        go(Mode.FLASH, made.view, RectF(l, p.top, l + made.w, p.top + made.h), u.tint)
         if (prefs.haptic) root?.performHapticFeedback(if (Build.VERSION.SDK_INT >= 30) HapticFeedbackConstants.CONFIRM else HapticFeedbackConstants.VIRTUAL_KEY)
-        later(UNLOCK_MS + 650)
+        later(u.time * 100L)
         return true
     }
 
@@ -489,7 +485,7 @@ class Island(private val svc: AccessibilityService, private val prefs: Prefs) {
         })
         private var downX = 0f; private var downY = 0f; private var stole = false
 
-        init { setWillNotDraw(false) }
+        init { setWillNotDraw(false); clipChildren = false }
 
         fun swap(v: View?, b: RectF) {
             dropOld()

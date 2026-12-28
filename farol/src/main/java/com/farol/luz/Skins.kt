@@ -16,7 +16,7 @@ val GROUPS = listOf("Tudo", "Favoritos", "Minimalista", "Natureza", "Brilho", "E
 class Brush(val c: Canvas, val r: RectF, val t: Float, val p: Paint) {
     val w = r.width(); val h = r.height()
     /** Em cartões altos, os detalhes miúdos mantêm o tamanho que têm na pílula. */
-    private val fine = minOf(1f, 40 * android.content.res.Resources.getSystem().displayMetrics.density / h)
+    val fine = minOf(1f, 40 * android.content.res.Resources.getSystem().displayMetrics.density / h)
     init { p.reset(); p.isAntiAlias = true }
     /** Número fixo entre 0 e 1 para cada índice, para os desenhos não tremerem. */
     fun rnd(i: Int, k: Int = 0): Float { val x = sin(i * 12.9898f + k * 78.233f) * 43758.547f; return x - kotlin.math.floor(x) }
@@ -71,7 +71,7 @@ val SKINS: List<Skin> = listOf(
     Skin("Garoa", 3) { down(0x24303F, 0x141B26); for (i in 0..17) { val y = (t * (.7f + rnd(i, 1) * .6f) + rnd(i, 2)) % 1.3f - .2f; pen(0x9CC7EE, .55f, .03f); seg(rnd(i), y, rnd(i) - .015f, y + .2f) } },
     Skin("Cerejeira", 3) {
         down(0x4B2A4A, 0x8A4766)
-        for (i in 0..10) { val y = (t * (.1f + rnd(i, 1) * .1f) + rnd(i, 2)) % 1.2f - .1f; ink(if (i % 2 == 0) 0xFFD0DF else 0xFF9DBC, .9f); val x = (rnd(i) + .04f * sin(t + i)); dot(x, y, .06f); dot(x + .02f, y + .03f, .05f) }
+        for (i in 0..10) { val y = (t * (.1f + rnd(i, 1) * .1f) + rnd(i, 2)) % 1.2f - .1f; ink(if (i % 2 == 0) 0xFFD0DF else 0xFF9DBC, .9f); val x = (rnd(i) + .04f * sin(t + i)); dot(x, y, .06f * minOf(1f, fine * 2.2f)); dot(x + .02f, y + .03f, .05f * minOf(1f, fine * 2.2f)) }
     },
     Skin("Vaga-lumes", 3) { down(0x10261C, 0x08140F); for (i in 0..8) glow(0xE6F56A, .9f * wave(1.2f + rnd(i, 3), i * 2f), rnd(i) + .05f * sin(t * .5f + i), .2f + .6f * rnd(i, 1) + .1f * cos(t * .7f + i), .26f) },
     Skin("Duna", 3) { down(0xE79A5B, 0x9B4A3F); glow(0xFFE6B0, .9f, .74f, .3f, .4f); ink(0xB8653F); curve(.62f, .1f, .8f, t * .15f); ink(0x7A3B30); curve(.82f, .09f, 1.1f, 2 - t * .1f) },

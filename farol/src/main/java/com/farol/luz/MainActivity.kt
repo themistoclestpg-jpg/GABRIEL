@@ -138,7 +138,7 @@ class MainActivity : Activity() {
         body.addView(card(
             item(R.drawable.ic_palette, "Design da ilha", "Estilos prontos, posição, tamanho, vidro, cores e foto") { startActivity(Intent(this, IslandActivity::class.java)) },
             item(R.drawable.ic_speed, "Animação", "${MOTIONS[prefs.motion].name} · Velocidade ${prefs.animSpeed}%") { startActivity(Intent(this, IslandActivity::class.java).putExtra("tab", 2)) },
-            item(R.drawable.ic_lock, "Ao desbloquear", UNLOCKS[prefs.unlock]) { page("unlock") },
+            item(R.drawable.ic_lock, "Ao desbloquear", if (prefs.unlock == 0) "Desligada" else "${UNLOCK_MODELS.firstOrNull { it.matches(prefs) }?.name ?: UNLOCKS[prefs.unlock]} · modelos e tamanho") { startActivity(Intent(this, UnlockActivity::class.java)) },
             item(R.drawable.ic_eye, "Visibilidade", "Pílula fixa, tela cheia e privacidade") { page("visible") },
             item(R.drawable.ic_camera, "Posição da câmera", "Alinhe a ilha e o anel com a sua câmera") { startActivity(Intent(this, CalibrateActivity::class.java)) },
         ).wide())

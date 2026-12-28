@@ -34,7 +34,17 @@ class Prefs(private val ctx: Context) {
     val layout get() = sp.getInt("layout", 0)
     /** Desenho ao desbloquear; índice de UNLOCKS, 0 desliga. */
     val unlock get() = sp.getInt("unlock", 1)
-    val unlockSize get() = sp.getInt("unlockSize", 0)
+    /** Formato; índice de UNLOCK_FORMS. A chave guarda o nome usado na 1.3. */
+    val unlockForm get() = sp.getInt("unlockSize", 0)
+    val unlockRgb get() = sp.getInt("unlockRgb", 0xFF5CC8FF.toInt())
+    val unlockZoom get() = sp.getInt("unlockZoom", 100)
+    val unlockW get() = sp.getInt("unlockW", 0)
+    val unlockH get() = sp.getInt("unlockH", 0)
+    /** 0 = igual à pílula; senão, índice de THEMES mais um. */
+    val unlockBack get() = sp.getInt("unlockBack", 0)
+    /** Tempo total na tela, em décimos de segundo. */
+    val unlockTime get() = sp.getInt("unlockTime", 18)
+    val unlockText: String get() = sp.getString("unlockText", "").orEmpty()
     val unlockColor get() = sp.getInt("unlockColor", 0)
     /** Silhueta do cartão; índice de SHAPES. */
     val shape get() = sp.getInt("shape", 0)
