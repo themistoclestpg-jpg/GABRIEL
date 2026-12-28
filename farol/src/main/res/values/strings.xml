@@ -1,0 +1,4 @@
+<resources>
+    <string name="app_name">Farol</string>
+    <string name="access_desc">Permite que o Farol desenhe a ilha sobre a barra de status, acenda a luz ao redor da câmera e apague a tela no fim. O Farol não lê o conteúdo da sua tela e não tem acesso à internet.</string>
+</resources>
