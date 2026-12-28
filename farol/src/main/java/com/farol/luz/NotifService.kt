@@ -20,14 +20,31 @@ class Notice(
     val actions: List<Notification.Action>,
 )
 
+/** Atividade em andamento: chamada, timer, rota ou download. */
+class LiveItem(
+    val key: String, val kind: Live, val title: String, val text: String, val color: Int, val icon: Drawable?, val appIcon: Drawable?,
+    /** Instante em relógio de parede: início da contagem, ou o fim quando [down]. Zero = sem relógio. */
+    val since: Long, val down: Boolean, val progress: Float?, val open: PendingIntent?,
+    val answer: PendingIntent?, val decline: PendingIntent?, val actions: List<Notification.Action>,
+)
+
+private val ANSWER = Regex("atender|aceitar|answer|accept", RegexOption.IGNORE_CASE)
+private val DECLINE = Regex("recusar|rejeitar|encerrar|desligar|decline|reject|hang ?up|end call", RegexOption.IGNORE_CASE)
+
 class NotifService : NotificationListenerService() {
     /** Último texto alertado por notificação, para não repetir em atualizações iguais. */
     private val last = HashMap<String, Int>()
 
     override fun onListenerConnected() {
         Hub.listener = this
-        activeNotifications?.forEach { last[it.key] = textOf(it.notification).hashCode() }
+        seed()
         Hub.service?.music?.start()
+    }
+
+    /** Aproveita o que já estava na barra quando os serviços se conectam, sem alertar de novo. */
+    fun seed() {
+        val now = runCatching { activeNotifications }.getOrNull() ?: return
+        for (s in now) { last[s.key] = textOf(s.notification).hashCode(); live(s)?.let { Hub.service?.livePosted(it) } }
     }
 
     override fun onListenerDisconnected() {
@@ -38,12 +55,16 @@ class NotifService : NotificationListenerService() {
 
     override fun onNotificationRemoved(sbn: StatusBarNotification) {
         last.remove(sbn.key)
+        Hub.service?.liveRemoved(sbn.key)
         Hub.service?.noticeRemoved(sbn.key)
     }
 
     override fun onNotificationPosted(sbn: StatusBarNotification, map: RankingMap) {
         val svc = Hub.service ?: return
         val n = sbn.notification; val prefs = Prefs(this)
+        val live = if (prefs.live && prefs.appOn(sbn.packageName) && sbn.packageName != packageName) live(sbn) else null
+        if (live != null) { svc.livePosted(live); return }
+        svc.liveRemoved(sbn.key)
         val rank = Ranking(); val ranked = map.getRanking(sbn.key, rank)
         val words = textOf(n)
         val facts = NotifFacts(
@@ -69,6 +90,25 @@ class NotifService : NotificationListenerService() {
             runCatching { n.getLargeIcon()?.loadDrawable(this) }.getOrNull(), appIcon,
             n.contentIntent, n.flags and Notification.FLAG_AUTO_CANCEL != 0, n.actions?.toList().orEmpty(),
         ))
+    }
+
+    private fun live(sbn: StatusBarNotification): LiveItem? {
+        val n = sbn.notification; val e = n.extras; val acts = n.actions?.toList().orEmpty()
+        if (n.flags and Notification.FLAG_GROUP_SUMMARY != 0) return null
+        @Suppress("DEPRECATION") fun pi(k: String) = e.getParcelable<PendingIntent>(k)
+        val yes = pi("android.answerIntent") ?: acts.firstOrNull { ANSWER.containsMatchIn(it.title ?: "") }?.actionIntent
+        val no = pi("android.declineIntent") ?: pi("android.hangUpIntent") ?: acts.firstOrNull { DECLINE.containsMatchIn(it.title ?: "") }?.actionIntent
+        val max = e.getInt(Notification.EXTRA_PROGRESS_MAX); val done = e.getInt(Notification.EXTRA_PROGRESS)
+        val chrono = e.getBoolean(Notification.EXTRA_SHOW_CHRONOMETER)
+        val kind = liveKind(LiveFacts(n.category, e.getInt("android.callType"), chrono, done, max, sbn.isOngoing, yes != null, no != null)) ?: return null
+        val words = textOf(n)
+        if (words.first.isBlank() && words.second.isBlank()) return null
+        val appIcon = runCatching { packageManager.getApplicationIcon(sbn.packageName) }.getOrNull()
+        val color = when (kind) { Live.CALLING, Live.CALL -> 0xFF34D266.toInt(); else -> Prefs(this).colorOf(sbn.packageName, n.color) }
+        return LiveItem(sbn.key, kind, words.first, words.second, color, runCatching { n.getLargeIcon()?.loadDrawable(this) }.getOrNull(), appIcon,
+            if (chrono || kind == Live.CALL) n.`when` else 0L, e.getBoolean(Notification.EXTRA_CHRONOMETER_COUNT_DOWN),
+            if (max > 0) done / max.toFloat() else null, n.contentIntent, yes, no,
+            acts.filter { it.remoteInputs.isNullOrEmpty() && it.actionIntent != null && it.actionIntent != yes && it.actionIntent != no })
     }
 
     private fun textOf(n: Notification): Pair<String, String> {

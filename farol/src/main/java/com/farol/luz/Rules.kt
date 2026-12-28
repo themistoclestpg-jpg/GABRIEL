@@ -17,10 +17,35 @@ fun shouldAlert(f: NotifFacts): Boolean =
 fun inQuiet(now: Int, from: Int, to: Int): Boolean =
     if (from <= to) now in from until to else now >= from || now < to
 
-const val BLINK_ON_MS = 4_000L
-const val BLINK_CYCLE_MS = 12_000L
+/** Acesa por [on] ms, apagada por [gap] ms. Sem intervalo, fica acesa. */
+fun blinkOn(ms: Long, on: Long, gap: Long): Boolean = gap <= 0 || ms % (on + gap) < on
 
-fun blinkOn(ms: Long, blink: Boolean): Boolean = !blink || ms % BLINK_CYCLE_MS < BLINK_ON_MS
+/** Atividade em andamento que ganha a pílula, tirada de uma notificação. */
+enum class Live { CALLING, CALL, TIMER, ROUTE, PROGRESS }
+
+data class LiveFacts(
+    val category: String?, val callType: Int, val chrono: Boolean, val progress: Int, val progressMax: Int,
+    val ongoing: Boolean, val answer: Boolean, val decline: Boolean,
+)
+
+fun liveKind(f: LiveFacts): Live? = when {
+    f.category == "call" && f.callType == 1 -> Live.CALLING
+    f.category == "call" && !f.chrono && f.callType == 0 && f.answer && f.decline -> Live.CALLING
+    !f.ongoing -> null
+    f.category == "call" -> Live.CALL
+    f.category == "navigation" -> Live.ROUTE
+    f.progressMax > 0 -> if (f.progress < f.progressMax) Live.PROGRESS else null
+    f.chrono -> Live.TIMER
+    else -> null
+}
+
+fun clock(ms: Long): String {
+    val s = maxOf(ms, 0) / 1000
+    return if (s >= 3600) "%d:%02d:%02d".format(s / 3600, s / 60 % 60, s % 60) else "%d:%02d".format(s / 60, s % 60)
+}
+
+/** Botões do painel na ordem salva; nulo = todos na ordem padrão. */
+fun panelOrder(saved: String?, all: List<String>): List<String> = saved?.split(',')?.filter { it in all } ?: all
 
 /** Cor mais marcante de um ícone, clareada para brilhar no preto. Nulo se o ícone não tem cor. */
 fun vivid(px: IntArray): Int? {

@@ -75,6 +75,8 @@ class MainActivity : Activity() {
         }
     }
 
+    private fun renew() { Hub.service?.island?.refresh() }
+
     private fun open(vararg i: Intent) {
         if (i.none { runCatching { startActivity(it) }.isSuccess }) toast("Abra as Configurações do celular e procure por Farol.")
     }
@@ -95,7 +97,7 @@ class MainActivity : Activity() {
 
     private fun build() {
         preview = LightView(this).apply {
-            colors = listOf(prefs.colorOf(packageName)); style = prefs.style; place = prefs.place; corner = dp(22).toFloat()
+            colors = listOf(prefs.colorOf(packageName)); style = prefs.style; place = prefs.place; speed = prefs.speed / 100f; thick = prefs.thick / 100f; corner = dp(22).toFloat()
             importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
             addOnLayoutChangeListener { _, l, _, r, bt, _, _, _, _ ->
                 val s = dp(30).toFloat(); val want = Hole((r - l) / 2f, bt / 2f, s, s); if (hole != want) hole = want
@@ -123,13 +125,22 @@ class MainActivity : Activity() {
             quietHours.addView(time("quietFrom", "Das", prefs.quietFrom)); quietHours.addView(time("quietTo", "às", prefs.quietTo).lp(0, weight = 1f, l = 10))
         }
         drawQuiet()
+        val rhythm = column()
+        fun drawRhythm() {
+            rhythm.removeAllViews(); if (!prefs.blink) return
+            rhythm.addView(slider("Duração de cada luz", 2, 20, prefs.onSec, { "$it s" }) { prefs.put("onSec", it) })
+            rhythm.addView(slider("Repetir depois de", 2, 60, prefs.gapSec, { "$it s" }) { prefs.put("gapSec", it) })
+        }
+        drawRhythm()
         val times = listOf(5, 15, 30, 60, 0)
         body.addView(card(
             toggle("Acender com notificações", null, prefs.light) { prefs.put("light", it) },
             choices("Animação", STYLES, prefs.style) { prefs.put("style", it); preview.style = it; preview.restart() },
             choices("Onde acende", listOf("Câmera", "Bordas", "As duas"), prefs.place) { prefs.put("place", it); preview.place = it },
-            choices("Ritmo", listOf("Pisca", "Fica acesa"), if (prefs.blink) 0 else 1) { prefs.put("blink", it == 0) },
-            label("Piscar gasta menos bateria: acende 4 segundos a cada 12.", 13.5f, MUTED),
+            slider("Velocidade", 40, 250, prefs.speed, { "$it%" }) { prefs.put("speed", it); preview.speed = it / 100f },
+            slider("Espessura", 50, 300, prefs.thick, { "$it%" }) { prefs.put("thick", it); preview.thick = it / 100f },
+            choices("Ritmo", listOf("Pisca (gasta menos)", "Fica acesa"), if (prefs.blink) 0 else 1) { prefs.put("blink", it == 0); drawRhythm() },
+            rhythm.wide(),
             choices("Apagar sozinha", listOf("5 min", "15 min", "30 min", "1 hora", "Só ao desbloquear"), times.indexOf(prefs.minutes).coerceAtLeast(0)) { prefs.put("minutes", times[it]) },
             slider("Brilho", 5, 100, prefs.brightness, { "$it%" }) { prefs.put("brightness", it) },
             toggle("Não acender no bolso", "Usa o sensor de proximidade. Desligue se a luz falhar.", prefs.pocket) { prefs.put("pocket", it) },
@@ -139,10 +150,16 @@ class MainActivity : Activity() {
 
         body.addView(heading("Ilha com a tela ligada"))
         body.addView(card(
-            toggle("Mostrar notificações na ilha", "Toque abre, segurar amplia, deslizar para o lado apaga.", prefs.island) { prefs.put("island", it); Hub.service?.island?.musicChanged() },
+            toggle("Usar a ilha", "Toque abre, segurar amplia, deslizar para o lado apaga.", prefs.island) { prefs.put("island", it); renew() },
+            choices("Visual", THEMES, prefs.theme) { prefs.put("theme", it) },
+            choices("Formato do cartão", LAYOUTS, prefs.layout) { prefs.put("layout", it) },
             slider("Tempo na tela", 3, 12, prefs.seconds, { "$it s" }) { prefs.put("seconds", it) },
             toggle("Esconder o texto", "Mostra só o nome do app.", prefs.hideText) { prefs.put("hideText", it) },
-            toggle("Música", "Mostra uma pílula na câmera enquanto algo toca.", prefs.music) { prefs.put("music", it); Hub.service?.island?.musicChanged() },
+            toggle("Música", "Mostra uma pílula na câmera enquanto algo toca.", prefs.music) { prefs.put("music", it); renew() },
+            toggle("Atividades ao vivo", "Chamadas, timers, rotas e downloads.", prefs.live) { prefs.put("live", it); renew() },
+            toggle("Pílula sempre visível", "Toque nela para abrir o painel de controle.", prefs.idle) { prefs.put("idle", it); renew() },
+            choices("Estilo da pílula", PILLS, prefs.pill) { prefs.put("pill", it); renew() },
+            toggle("Fone e modo de toque", "Mostra quando um fone conecta ou o som muda.", prefs.devices) { prefs.put("devices", it) },
             toggle("Aviso de recarga", "Mostra a bateria ao ligar o carregador.", prefs.charging) { prefs.put("charging", it) },
         ).wide())
         body.addView(label("Para não ver o aviso do Android junto com a ilha, abra Configurações, Notificações, Estilo de pop-up e escolha Breve.", 13.5f, MUTED)
@@ -151,6 +168,7 @@ class MainActivity : Activity() {
         body.addView(heading("Ajustes"))
         body.addView(card(
             link("Encaixar na câmera", "Posição e tamanho do anel") { startActivity(Intent(this, CalibrateActivity::class.java)) },
+            link("Painel de controle", "Botões e ordem") { startActivity(Intent(this, PanelActivity::class.java)) },
             link("Apps e cores", "Escolha quem acende a luz e com que cor") { startActivity(Intent(this, AppsActivity::class.java)) },
         ).wide())
         body.addView(label("O Farol não tem acesso à internet. Suas notificações não saem do celular.", 13.5f, MUTED).lp(l = 4, t = 20))

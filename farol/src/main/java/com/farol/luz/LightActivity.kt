@@ -38,7 +38,8 @@ class LightActivity : Activity() {
     fun refresh(colors: List<Int>) {
         since = SystemClock.elapsedRealtime()
         view.hole = prefs.hole(); view.place = prefs.place; view.style = prefs.style
-        view.blink = prefs.blink
+        view.speed = prefs.speed / 100f; view.thick = prefs.thick / 100f
+        view.onMs = prefs.onSec * 1000L; view.gapMs = if (prefs.blink) prefs.gapSec * 1000L else 0
         view.colors = colors.asReversed().distinct()
         view.onFrame = { frame() }
         view.restart()

@@ -17,6 +17,10 @@ class Prefs(private val ctx: Context) {
     val light get() = sp.getBoolean("light", true)
     val place get() = sp.getInt("place", PLACE_RING)
     val style get() = sp.getInt("style", 0)
+    val speed get() = sp.getInt("speed", 100)
+    val thick get() = sp.getInt("thick", 100)
+    val onSec get() = sp.getInt("onSec", 4)
+    val gapSec get() = sp.getInt("gapSec", 8)
     val blink get() = sp.getBoolean("blink", true)
     /** 0 = até desbloquear. */
     val minutes get() = sp.getInt("minutes", 30)
@@ -26,6 +30,13 @@ class Prefs(private val ctx: Context) {
     val quietFrom get() = sp.getInt("quietFrom", 23 * 60)
     val quietTo get() = sp.getInt("quietTo", 7 * 60)
 
+    val theme get() = sp.getInt("theme", 0)
+    val layout get() = sp.getInt("layout", 0)
+    val idle get() = sp.getBoolean("idle", true)
+    val pill get() = sp.getInt("pill", 1)
+    val live get() = sp.getBoolean("live", true)
+    val devices get() = sp.getBoolean("devices", true)
+    val panel: List<String> get() = panelOrder(sp.getString("panel", null), TILES.map { it.id })
     val island get() = sp.getBoolean("island", true)
     val seconds get() = sp.getInt("seconds", 5)
     val hideText get() = sp.getBoolean("hideText", false)
@@ -37,7 +48,7 @@ class Prefs(private val ctx: Context) {
     val scale get() = sp.getInt("scale", 100)
 
     fun put(key: String, v: Any) = sp.edit().run {
-        when (v) { is Boolean -> putBoolean(key, v); is Int -> putInt(key, v); else -> error(key) }
+        when (v) { is Boolean -> putBoolean(key, v); is Int -> putInt(key, v); is String -> putString(key, v); else -> error(key) }
         apply()
     }
 
@@ -46,7 +57,7 @@ class Prefs(private val ctx: Context) {
     fun customColor(pkg: String): Int? = if (sp.contains("color_$pkg")) sp.getInt("color_$pkg", 0) else null
     fun setColor(pkg: String, c: Int?) = sp.edit().run { if (c == null) remove("color_$pkg") else putInt("color_$pkg", c); apply() }
 
-    fun colorOf(pkg: String, fallback: Int = 0): Int = customColor(pkg) ?: autoColor(pkg, fallback)
+    fun colorOf(pkg: String, fallback: Int = 0): Int = customColor(pkg) ?: if (pkg == ctx.packageName) DEFAULT else autoColor(pkg, fallback)
 
     fun autoColor(pkg: String, fallback: Int = 0): Int = cache.getOrPut(pkg) {
         val icon = runCatching { ctx.packageManager.getApplicationIcon(pkg) }.getOrNull()

@@ -57,8 +57,8 @@ fun Context.picture(d: Drawable?, size: Int, radius: Int) = ImageView(this).appl
 }
 
 /** Ícones desenhados em código: triângulos e barras do player. */
-class Glyph(ctx: Context, var kind: Int, name: String, size: Int = 48, click: () -> Unit) : View(ctx) {
-    private val p = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = TEXT; strokeJoin = Paint.Join.ROUND; strokeCap = Paint.Cap.ROUND; strokeWidth = ctx.dp(2).toFloat() }
+class Glyph(ctx: Context, var kind: Int, name: String, size: Int = 48, color: Int = TEXT, click: () -> Unit) : View(ctx) {
+    private val p = Paint(Paint.ANTI_ALIAS_FLAG).apply { this.color = color; strokeJoin = Paint.Join.ROUND; strokeCap = Paint.Cap.ROUND; strokeWidth = ctx.dp(2).toFloat() }
     init {
         lp(ctx.dp(size), ctx.dp(size)); contentDescription = name
         background = tappable(null, ctx.dp(size / 2)); setOnClickListener { click() }

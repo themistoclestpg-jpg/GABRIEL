@@ -23,6 +23,33 @@ class LogicTest {
         assertFalse(shouldAlert(ok.copy(category = "call")))
     }
 
+    @Test fun recognisesLiveActivities() {
+        val f = LiveFacts(category = null, callType = 0, chrono = false, progress = 0, progressMax = 0, ongoing = true, answer = false, decline = false)
+        assertNull(liveKind(f))
+        assertEquals(Live.CALLING, liveKind(f.copy(category = "call", callType = 1, answer = true, decline = true)))
+        assertEquals(Live.CALLING, liveKind(f.copy(category = "call", answer = true, decline = true)))
+        assertEquals(Live.CALL, liveKind(f.copy(category = "call", chrono = true, decline = true)))
+        assertNull(liveKind(f.copy(category = "missed_call", ongoing = false)))
+        assertNull(liveKind(f.copy(category = "call", ongoing = false)))
+        assertEquals(Live.ROUTE, liveKind(f.copy(category = "navigation")))
+        assertEquals(Live.PROGRESS, liveKind(f.copy(progress = 0, progressMax = 100)))
+        assertNull(liveKind(f.copy(progress = 100, progressMax = 100)))
+        assertEquals(Live.TIMER, liveKind(f.copy(chrono = true)))
+        assertNull(liveKind(f.copy(chrono = true, ongoing = false)))
+    }
+
+    @Test fun clock() {
+        assertEquals("0:05", clock(5_900)); assertEquals("24:29", clock(1_469_000))
+        assertEquals("1:00:01", clock(3_601_000)); assertEquals("0:00", clock(-50))
+    }
+
+    @Test fun panelOrderSurvivesUnknownAndMissingEntries() {
+        val all = listOf("a", "b", "c")
+        assertEquals(listOf("a", "b", "c"), panelOrder(null, all))
+        assertEquals(listOf("c", "a"), panelOrder("c,x,a", all))
+        assertEquals(emptyList<String>(), panelOrder("", all))
+    }
+
     @Test fun quietHoursCrossMidnight() {
         assertTrue(inQuiet(1, 23 * 60, 7 * 60))
         assertTrue(inQuiet(23 * 60, 23 * 60, 7 * 60))
@@ -33,10 +60,10 @@ class LogicTest {
     }
 
     @Test fun blink() {
-        assertTrue(blinkOn(999_999, blink = false))
-        assertTrue(blinkOn(0, blink = true))
-        assertFalse(blinkOn(BLINK_ON_MS, blink = true))
-        assertTrue(blinkOn(BLINK_CYCLE_MS, blink = true))
+        assertTrue(blinkOn(0, 4_000, 8_000))
+        assertFalse(blinkOn(4_000, 4_000, 8_000))
+        assertTrue(blinkOn(12_000, 4_000, 8_000))
+        assertTrue(blinkOn(999_999, 4_000, 0)) // sem intervalo: fica acesa
     }
 
     @Test fun vividPicksTheColourfulPart() {

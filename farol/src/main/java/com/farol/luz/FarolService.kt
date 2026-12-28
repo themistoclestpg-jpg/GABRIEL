@@ -12,6 +12,9 @@ import android.hardware.Sensor
 import android.hardware.SensorEvent
 import android.hardware.SensorEventListener
 import android.hardware.SensorManager
+import android.media.AudioDeviceCallback
+import android.media.AudioDeviceInfo
+import android.media.AudioManager
 import android.os.BatteryManager
 import android.os.Handler
 import android.os.Looper
@@ -23,6 +26,12 @@ class FarolService : AccessibilityService(), SensorEventListener {
     val state = LightState()
     lateinit var island: Island; private set
     lateinit var music: Music; private set
+    lateinit var controls: Controls; private set
+    /** Cores dos avisos não lidos, para a pílula. */
+    val unread = LinkedHashMap<String, Int>()
+    val lives = LinkedHashMap<String, LiveItem>()
+    var battery = 100; private set
+    private var ringer = -1
     private lateinit var prefs: Prefs
     private val main = Handler(Looper.getMainLooper())
     private val power by lazy { getSystemService(PowerManager::class.java) }
@@ -45,31 +54,57 @@ class FarolService : AccessibilityService(), SensorEventListener {
                     act(state.screenOff(), viaSensor = true)
                 }
                 Intent.ACTION_USER_PRESENT -> unlocked()
+                Intent.ACTION_BATTERY_CHANGED -> {
+                    battery = i.getIntExtra(BatteryManager.EXTRA_LEVEL, 0) * 100 / maxOf(1, i.getIntExtra(BatteryManager.EXTRA_SCALE, 100))
+                    island.idleChanged()
+                }
+                AudioManager.RINGER_MODE_CHANGED_ACTION -> {
+                    val m = i.getIntExtra(AudioManager.EXTRA_RINGER_MODE, 2)
+                    if (ringer != -1 && ringer != m && prefs.devices && usable()) island.flash(when (m) { 0 -> R.drawable.ic_mute; 1 -> R.drawable.ic_vibrate; else -> R.drawable.ic_sound },
+                        when (m) { 0 -> "Mudo"; 1 -> "Vibrar"; else -> "Som" }, if (m == 2) AMBER else 0xFFFF6B6B.toInt())
+                    ringer = m
+                    island.panelChanged()
+                }
                 Intent.ACTION_POWER_CONNECTED -> if (prefs.charging && usable()) {
                     val b = getSystemService(BatteryManager::class.java)
-                    island.showCharging(b.getIntProperty(BatteryManager.BATTERY_PROPERTY_CAPACITY))
+                    island.flash(R.drawable.ic_bolt, "${b.getIntProperty(BatteryManager.BATTERY_PROPERTY_CAPACITY)}%", 0xFF4ADE80.toInt())
                 }
             }
+        }
+    }
+
+    private val gadgets = object : AudioDeviceCallback() {
+        private var first = true
+        override fun onAudioDevicesAdded(d: Array<out AudioDeviceInfo>) {
+            // A primeira chamada só lista o que já estava ligado.
+            if (first) { first = false; return }
+            val new = d.firstOrNull { it.isSink && it.type in PHONES } ?: return
+            if (prefs.devices && usable()) island.flash(R.drawable.ic_phones, "Fone", 0xFF5CC8FF.toInt())
         }
     }
 
     override fun onServiceConnected() {
         prefs = Prefs(this)
         island = Island(this, prefs)
-        music = Music(this) { island.musicChanged() }
+        music = Music(this) { island.refresh() }
+        controls = Controls(this) { island.panelChanged() }
         Hub.service = this
         registerReceiver(receiver, IntentFilter().apply {
             addAction(Intent.ACTION_SCREEN_ON); addAction(Intent.ACTION_SCREEN_OFF)
             addAction(Intent.ACTION_USER_PRESENT); addAction(Intent.ACTION_POWER_CONNECTED)
+            addAction(Intent.ACTION_BATTERY_CHANGED); addAction(AudioManager.RINGER_MODE_CHANGED_ACTION)
         })
         receiving = true
+        controls.start()
+        getSystemService(AudioManager::class.java).registerAudioDeviceCallback(gadgets, main)
         if (!power.isInteractive) state.screenOff()
-        if (Hub.listener != null) music.start()
+        Hub.listener?.let { music.start(); it.seed() }
+        island.refresh()
     }
 
     override fun onDestroy() {
         if (Hub.service === this) Hub.service = null
-        if (receiving) { unregisterReceiver(receiver); music.stop(); island.reset(); listen(false) }
+        if (receiving) { unregisterReceiver(receiver); controls.stop(); getSystemService(AudioManager::class.java).unregisterAudioDeviceCallback(gadgets); music.stop(); island.reset(); listen(false) }
         main.removeCallbacksAndMessages(null)
         LightActivity.current?.finish()
         super.onDestroy()
@@ -77,13 +112,14 @@ class FarolService : AccessibilityService(), SensorEventListener {
 
     override fun onAccessibilityEvent(e: AccessibilityEvent?) {}
     override fun onInterrupt() {}
-    override fun onConfigurationChanged(c: Configuration) { super.onConfigurationChanged(c); if (receiving) island.reset() }
+    override fun onConfigurationChanged(c: Configuration) { super.onConfigurationChanged(c); if (receiving) { island.reset(); island.refresh() } }
 
     /** Tela ligada e desbloqueada, em pé: a ilha pode aparecer. */
     fun usable() = power.isInteractive && !guard.isKeyguardLocked && !state.showing &&
         resources.configuration.orientation != Configuration.ORIENTATION_LANDSCAPE
 
     fun noticePosted(n: Notice) {
+        unread.remove(n.key); unread[n.key] = n.color
         if (power.isInteractive && !guard.isKeyguardLocked && !state.showing) {
             if (prefs.island && usable()) island.show(n)
             return
@@ -97,12 +133,16 @@ class FarolService : AccessibilityService(), SensorEventListener {
     }
 
     fun noticeRemoved(key: String) {
+        unread.remove(key)
         island.removed(key)
         if (key !in state.pending) return
         state.removed(key)
         act(state.decide())
         if (state.showing) LightActivity.current?.recolor(colors())
     }
+
+    fun livePosted(l: LiveItem) { val new = l.key !in lives; lives[l.key] = l; if (receiving) island.liveChanged(l, new) }
+    fun liveRemoved(key: String) { if (lives.remove(key) != null) island.liveEnded(key) }
 
     fun dismissLight() = act(state.dismissed())
     fun timeoutLight() = act(state.timeout())
@@ -162,6 +202,11 @@ class FarolService : AccessibilityService(), SensorEventListener {
 
     @SuppressLint("NewApi")
     private fun Handler.hasCallbacksCompat() = android.os.Build.VERSION.SDK_INT < 29 || hasCallbacks(settle)
+
+    private companion object {
+        val PHONES = setOf(AudioDeviceInfo.TYPE_BLUETOOTH_A2DP, AudioDeviceInfo.TYPE_WIRED_HEADPHONES, AudioDeviceInfo.TYPE_WIRED_HEADSET,
+            AudioDeviceInfo.TYPE_USB_HEADSET, 26 /* fone BLE */)
+    }
 
     override fun onAccuracyChanged(s: Sensor?, a: Int) {}
 }

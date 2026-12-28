@@ -8,7 +8,7 @@ import kotlin.math.PI
 import kotlin.math.pow
 import kotlin.math.sin
 
-val STYLES = listOf("Respirar", "Cometa", "Órbita", "Giro", "Ondas", "Batimento", "Pontos", "Faíscas")
+val STYLES = listOf("Respirar", "Cometa", "Órbita", "Giro", "Ondas", "Batimento", "Pontos", "Faíscas", "Arco-íris", "Encontro", "Preencher", "Holofote")
 
 /** Desenha a luz: qualquer estilo sobre qualquer contorno (anel da câmera ou bordas da tela). */
 class LightView(ctx: Context) : View(ctx) {
@@ -16,7 +16,12 @@ class LightView(ctx: Context) : View(ctx) {
     var place = PLACE_RING; set(v) { field = v; rebuild() }
     var corner = 40f * resources.displayMetrics.density; set(v) { field = v; rebuild() }
     var style = 0
-    var blink = false
+    /** Velocidade e espessura: 1 = normal. */
+    var speed = 1f
+    var thick = 1f; set(v) { field = v; rebuild() }
+    var onMs = 4_000L
+    /** Pausa entre acendimentos; 0 = sempre acesa. */
+    var gapMs = 0L
     var colors: List<Int> = listOf(0xFFFFB547.toInt()); set(v) { if (v.isNotEmpty()) field = v }
     /** Chamado a cada quadro com o tempo desde o início; devolve falso para parar. */
     var onFrame: ((Long) -> Boolean)? = null
@@ -27,6 +32,7 @@ class LightView(ctx: Context) : View(ctx) {
 
     private val lines = ArrayList<Line>()
     private val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeCap = Paint.Cap.ROUND }
+    private val beam = Paint(Paint.ANTI_ALIAS_FLAG)
     private val seg = Path(); private val matrix2 = Matrix()
     private var start = SystemClock.uptimeMillis()
     private val tick = Runnable { invalidate() }
@@ -41,12 +47,12 @@ class LightView(ctx: Context) : View(ctx) {
         if (width == 0) return
         val d = resources.displayMetrics.density
         if (place != PLACE_EDGE && hole.w > 0) {
-            val w = (hole.h * .13f).coerceAtLeast(1.5f * d); val gap = w * 1.1f
+            val w = (hole.h * .13f).coerceAtLeast(1.5f * d) * thick; val gap = w * 1.1f
             val r = RectF(hole.left - gap, hole.top - gap, hole.right + gap, hole.bottom + gap)
             lines += Line(Path().apply { addRoundRect(r, r.height() / 2, r.height() / 2, Path.Direction.CW) }, w, hole.cx, hole.cy, true)
         }
         if (place != PLACE_RING) {
-            val w = 3f * d; val i = w * .8f
+            val w = 3f * d * thick; val i = w * .8f
             val r = RectF(i, i, width - i, height - i)
             lines += Line(Path().apply { addRoundRect(r, corner, corner, Path.Direction.CW) }, w, width / 2f, height / 2f, false)
         }
@@ -56,17 +62,18 @@ class LightView(ctx: Context) : View(ctx) {
     override fun onDraw(c: Canvas) {
         val ms = SystemClock.uptimeMillis() - start
         if (onFrame?.invoke(ms) == false) return
-        if (!blinkOn(ms, blink)) {
+        val cycle = onMs + gapMs
+        if (!blinkOn(ms, onMs, gapMs)) {
             // Fase apagada: um quadro preto e nada mais até a próxima piscada.
-            postDelayed(tick, BLINK_CYCLE_MS - ms % BLINK_CYCLE_MS)
+            postDelayed(tick, cycle - ms % cycle)
             return
         }
         // Na piscada, entra e sai suave.
-        val inCycle = ms % BLINK_CYCLE_MS
-        val env = if (!blink) 1f else minOf(1f, inCycle / 400f, (BLINK_ON_MS - inCycle) / 600f).coerceAtLeast(0f)
-        val turn = if (blink) (ms / BLINK_CYCLE_MS).toInt() else (ms / 3000).toInt()
+        val inCycle = ms % cycle
+        val env = if (gapMs <= 0) 1f else minOf(1f, inCycle / 400f, (onMs - inCycle) / 600f).coerceAtLeast(0f)
+        val turn = if (gapMs > 0) (ms / cycle).toInt() else (ms / 3000).toInt()
         val color = colors[turn % colors.size]
-        for (l in lines) draw(c, l, ms / 1000f, color, env)
+        for (l in lines) draw(c, l, ms / 1000f * speed, color, env)
         if (isAttachedToWindow) postDelayed(tick, 33)
     }
 
@@ -110,6 +117,34 @@ class LightView(ctx: Context) : View(ctx) {
                     val behind = ((lead - i) % n + n) % n / n
                     glow(c, part(l, i.toFloat() / n, .003f), l.width, color, a * (.12f + .88f * (1 - behind).pow(3)))
                 }
+            }
+            8 -> {
+                val sweep = SweepGradient(l.cx, l.cy, IntArray(7) { fromHsv(it * 60f, .85f, 1f) }, null)
+                matrix2.setRotate(t * 90f, l.cx, l.cy); sweep.setLocalMatrix(matrix2)
+                paint.shader = sweep; glow(c, l.path, l.width, 0xFFFFFFFF.toInt(), a, false); paint.shader = null
+            }
+            9 -> {
+                // Duas luzes saem do topo, correm em sentidos opostos e se encontram embaixo.
+                val p = (t / if (l.ring) 1.6f else 3.2f) % 1f; val at = p * .5f; val size = .1f
+                glow(c, l.path, l.width * .5f, color, a * .15f)
+                glow(c, part(l, at - size / 2, size), l.width, color, a)
+                glow(c, part(l, -at - size / 2, size), l.width, color, a)
+                if (p > .8f) glow(c, l.path, l.width, color, a * (p - .8f) * 5f * .6f)
+            }
+            10 -> {
+                val p = (t / 3f) % 2f
+                glow(c, l.path, l.width * .5f, color, a * .15f)
+                if (p < 1f) glow(c, part(l, 0f, maxOf(p, .005f)), l.width, color, a)
+                else if (p < 1.99f) glow(c, part(l, p - 1f, 2f - p), l.width, color, a)
+            }
+            11 -> {
+                // O facho do farol: dois cones opostos que giram a partir da câmera.
+                val r = if (l.ring) hole.h * 3.2f else maxOf(width, height).toFloat()
+                val clear = color and 0xFFFFFF
+                val strong = clear or ((a.coerceIn(0f, 1f) * if (l.ring) 190 else 90).toInt() shl 24)
+                beam.shader = RadialGradient(l.cx, l.cy, r, strong, clear, Shader.TileMode.CLAMP)
+                for (k in 0..1) c.drawArc(l.cx - r, l.cy - r, l.cx + r, l.cy + r, t * 100f + k * 180f - 14f, 28f, true, beam)
+                glow(c, l.path, l.width, color, a * .9f)
             }
             else -> {
                 glow(c, l.path, l.width * .5f, color, a * .25f)

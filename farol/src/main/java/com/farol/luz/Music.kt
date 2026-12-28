@@ -37,6 +37,10 @@ class Music(private val ctx: Context, private val changed: () -> Unit) {
         return (s.position + moved).coerceIn(0, maxOf(duration, 0))
     }
 
+    /** Botão de curtir, quando o player oferece um. */
+    val like get() = player?.playbackState?.customActions?.firstOrNull { LIKE.containsMatchIn(it.action + " " + it.name) }
+    val liked get() = like?.let { UNLIKE.containsMatchIn(it.action + " " + it.name) } == true
+
     fun start() {
         if (on) return
         // Sem o acesso às notificações o sistema recusa; tentamos de novo quando ele for dado.
@@ -53,6 +57,11 @@ class Music(private val ctx: Context, private val changed: () -> Unit) {
         all = list
         all.forEach { it.registerCallback(callback, main) }
         pick()
+    }
+
+    private companion object {
+        val LIKE = Regex("like|favou?rit|heart|thumb.?s?.?up|curtir|gostei|save|collection", RegexOption.IGNORE_CASE)
+        val UNLIKE = Regex("unlike|unfav|remove|descurtir|remover", RegexOption.IGNORE_CASE)
     }
 
     private fun pick() {
