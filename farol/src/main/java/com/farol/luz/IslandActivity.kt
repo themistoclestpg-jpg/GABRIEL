@@ -99,7 +99,9 @@ class IslandActivity : Activity() {
     }
 
     private var kind = 0
+    private val marks = ArrayList<() -> Unit>()
     private fun motions() {
+        marks.clear()
         page.addView(choices("Como o cartão abre", MOTION_GROUPS, kind) { kind = it; draw() })
         val shown = MOTIONS.indices.filter { kind == 0 || MOTIONS[it].group == kind || kind == 1 && MOTIONS[it].name in prefs.stars }
         if (shown.isEmpty()) page.addView(label("Toque na estrela da barra de baixo para guardar a animação em uso aqui.", 14f, MUTED).lp(l = 4, t = 14))
@@ -109,13 +111,17 @@ class IslandActivity : Activity() {
             for (n in 0..1) {
                 val i = line.getOrNull(n)
                 if (i == null) { r.addView(View(this).lp(0, 1, 1f, l = 4, r = 4)); continue }
-                val on = i == prefs.motion; val art = MotionView(this, MOTIONS[i], prefs, theme, i)
+                val art = MotionView(this, MOTIONS[i], prefs, theme, i)
                 r.addView(column(
                     FrameLayout(this).apply { background = shape(PANEL2, dp(18)); clipToOutline = true; addView(art) }.lp(MATCH_PARENT, dp(96)),
-                    label(MOTIONS[i].name, 15f, if (on) AMBER else TEXT, true, 1).lp(l = 8, t = 11),
+                    label(MOTIONS[i].name, 15f, TEXT, true, 1).lp(l = 8, t = 11),
                 ).apply {
-                    setPadding(dp(6), dp(6), dp(6), dp(13)); background = tappable(if (on) shape(PANEL, dp(24), AMBER, dp(2)) else Glass(dp(24).toFloat(), PANEL), dp(24))
-                    isSelected = on; contentDescription = MOTIONS[i].name; setOnClickListener { prefs.put("motion", i); draw() }
+                    setPadding(dp(6), dp(6), dp(6), dp(13)); contentDescription = MOTIONS[i].name
+                    // Só o realce muda ao escolher; refazer a lista reiniciaria todas as miniaturas.
+                    val mark = { val on = i == prefs.motion; isSelected = on; (getChildAt(1) as android.widget.TextView).setTextColor(if (on) AMBER else TEXT)
+                        background = tappable(if (on) shape(PANEL, dp(24), AMBER, dp(2)) else Glass(dp(24).toFloat(), PANEL), dp(24)) }
+                    mark(); marks += mark
+                    setOnClickListener { prefs.put("motion", i); marks.forEach { it() }; drawBar(); art.play(); if (Hub.service?.usable() == true) Hub.service?.island?.sample() }
                 }.lp(0, weight = 1f, l = 4, r = 4))
             }
             page.addView(r.wide(10))

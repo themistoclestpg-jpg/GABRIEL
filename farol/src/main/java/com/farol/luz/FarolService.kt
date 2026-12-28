@@ -91,6 +91,7 @@ class FarolService : AccessibilityService(), SensorEventListener {
     }
 
     override fun onServiceConnected() {
+        if (receiving) return // o sistema pode avisar de novo sem ter desligado o serviço
         prefs = Prefs(this)
         // Até a 1.2 os pontos de não lidas vinham ligados; agora só aparecem para quem escolher.
         if (!prefs.sp.contains("dotsOff")) prefs.sp.edit().putBoolean("dotsOff", true).apply { if (prefs.pill == 1) remove("pill") }.apply()

@@ -118,6 +118,7 @@ fun paintPill(c: Canvas, r: RectF, p: Paint, index: Int, theme: Theme, t: Float)
 
 /** Miniatura de pílula ou de cartão na galeria. Só a escolhida se mexe. */
 class SkinView(ctx: Context, private val index: Int, private val card: Boolean, private val theme: Theme, private val live: Boolean) : View(ctx) {
+    private val beat = Beat(this)
     private val p = Paint(Paint.ANTI_ALIAS_FLAG); private val r = RectF(); private val clip = Path(); private val d = resources.displayMetrics.density
     override fun onDraw(c: Canvas) {
         p.reset(); p.isAntiAlias = true
@@ -134,6 +135,6 @@ class SkinView(ctx: Context, private val index: Int, private val card: Boolean, 
             c.drawRoundRect(r.left + 25 * d, r.centerY() + 2 * d, r.right - 10 * d, r.centerY() + 5 * d, d, d, p)
         } else { p.color = Color.BLACK; c.drawCircle(r.centerX(), r.centerY(), 3 * d, p) }
         p.style = Paint.Style.STROKE; p.strokeWidth = d; p.color = 0x40FFFFFF; c.drawRoundRect(r, q, q, p)
-        if (live && (if (card) theme.art?.moves == true else SKINS[index].moves)) postInvalidateDelayed(50)
+        if (live && (if (card) theme.art?.moves == true else SKINS[index].moves)) beat.at(50)
     }
 }

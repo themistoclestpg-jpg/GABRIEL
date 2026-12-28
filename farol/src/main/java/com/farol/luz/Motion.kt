@@ -83,9 +83,12 @@ private const val REST = 4_400L
 
 /** Miniatura que repete a animação enquanto está à vista. */
 class MotionView(ctx: Context, private val m: Motion, private val prefs: Prefs, private val theme: Theme, order: Int) : View(ctx) {
+    private val beat = Beat(this)
     private val p = Paint(Paint.ANTI_ALIAS_FLAG); private val r = RectF(); private val a = RectF(); private val b = RectF(); private val clip = Path(); private val see = Rect()
     private val d = resources.displayMetrics.density; private var start = SystemClock.uptimeMillis() - (6 - order % 6) * 900L
     private val tint = listOf(0xFFFFB547, 0xFF7C6BFF, 0xFF2BC8C0, 0xFFFF6F91)[order % 4].toInt()
+    /** Mostra a abertura agora, sem esperar a vez. */
+    fun play() { start = SystemClock.uptimeMillis(); invalidate() }
     override fun onDraw(c: Canvas) {
         val w = width.toFloat(); val h = height.toFloat(); val live = m.ms * 100 / prefs.animSpeed.coerceAtLeast(20)
         val at = Math.floorMod(SystemClock.uptimeMillis() - start, live + REST)
@@ -110,6 +113,6 @@ class MotionView(ctx: Context, private val m: Motion, private val prefs: Prefs, 
         p.style = Paint.Style.STROKE; p.strokeWidth = d; p.color = 0x40FFFFFF; c.drawRoundRect(r, q, q, p); p.style = Paint.Style.FILL
         p.color = Color.BLACK; c.drawCircle(w / 2, 16.5f * d, 3 * d, p)
         // Fora da tela só confere de vez em quando.
-        when { !getGlobalVisibleRect(see) -> postInvalidateDelayed(700); f < 1 || out > 0 -> postInvalidateOnAnimation(); else -> postInvalidateDelayed(minOf(live + REST - 400 - at, REST - 400).coerceAtLeast(16)) }
+        when { !getGlobalVisibleRect(see) -> beat.at(700); f < 1 || out > 0 -> beat.at(0); else -> beat.at(minOf(live + REST - 400 - at, REST - 400).coerceAtLeast(16)) }
     }
 }

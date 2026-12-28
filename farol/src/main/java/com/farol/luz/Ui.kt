@@ -57,6 +57,15 @@ fun Context.picture(d: Drawable?, size: Int, radius: Int) = ImageView(this).appl
     lp(dp(size), dp(size))
 }
 
+/**
+ * Agenda o próximo quadro de uma vista que se mexe sozinha. Só existe um pedido por vez:
+ * postInvalidateDelayed acumula um pedido a cada quadro e, depois de uma rolagem, a tela passa a redesenhar sem parar.
+ */
+class Beat(private val v: View) : Runnable {
+    override fun run() = v.invalidate()
+    fun at(ms: Long) { v.removeCallbacks(this); if (ms <= 16) v.postInvalidateOnAnimation() else v.postDelayed(this, ms) }
+}
+
 /** Ícones desenhados em código: triângulos e barras do player. */
 class Glyph(ctx: Context, var kind: Int, name: String, size: Int = 48, color: Int = TEXT, click: () -> Unit) : View(ctx) {
     private val p = Paint(Paint.ANTI_ALIAS_FLAG).apply { this.color = color; strokeJoin = Paint.Join.ROUND; strokeCap = Paint.Cap.ROUND; strokeWidth = ctx.dp(2).toFloat() }

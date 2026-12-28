@@ -68,10 +68,29 @@ class Island(private val svc: AccessibilityService, private val prefs: Prefs) {
     // ---- entradas ----
 
     fun show(n: Notice) {
-        if (mode == Mode.OPEN && notice?.key != n.key) { queue.removeAll { it.key == n.key }; queue.addLast(n); return }
+        if (n.pkg == svc.packageName) { fresh { openNotice(n, false) }; return }
+        // Uma chamada tocando ou um cartão ampliado não perdem o lugar para um aviso novo.
+        if (mode == Mode.CALL || mode == Mode.OPEN && notice?.key != n.key) { queue.removeAll { it.key == n.key }; queue.addLast(n); return }
         if (mode == Mode.OPEN && replying) return
         openNotice(n, mode == Mode.OPEN)
     }
+
+    /**
+     * Testes sempre partem da pílula. Com um cartão aberto a ilha só trocaria o conteúdo, sem abertura nenhuma;
+     * por isso ela recolhe antes. [then] roda quando a ilha já fechou.
+     */
+    private fun fresh(then: () -> Unit) {
+        if (mode == Mode.CALL) return
+        cancelFresh(); main.removeCallbacks(hide); endReply(); queue.removeAll { it.pkg == svc.packageName }
+        // Um aviso de verdade que estava aberto volta depois do teste.
+        notice?.takeIf { !resting && mode != Mode.FLASH && it.pkg != svc.packageName }?.let { queue.addFirst(it) }
+        notice = null
+        if (!resting) base()
+        val open = root?.let { it.card > .02f || anim != null } == true
+        waiting = Runnable { waiting = null; if (resting || mode == Mode.FLASH) then() }.also { main.postDelayed(it, if (open) MOTIONS[0].ms * 100 / prefs.animSpeed.coerceAtLeast(20) + 80 else 0) }
+    }
+    private var waiting: Runnable? = null
+    private fun cancelFresh() { waiting?.let(main::removeCallbacks); waiting = null }
 
     fun removed(key: String) {
         queue.removeAll { it.key == key }
@@ -138,7 +157,7 @@ class Island(private val svc: AccessibilityService, private val prefs: Prefs) {
 
     /** Some na hora: tela apagou, girou ou o serviço parou. */
     fun reset() {
-        main.removeCallbacks(hide); anim?.cancel(); anim = null
+        main.removeCallbacks(hide); cancelFresh(); anim?.cancel(); anim = null
         root?.let { runCatching { wm.removeViewImmediate(it) } }
         root = null; mode = Mode.NONE; notice = null; queue.clear(); replying = false
     }
@@ -150,6 +169,8 @@ class Island(private val svc: AccessibilityService, private val prefs: Prefs) {
     private fun next() {
         main.removeCallbacks(hide)
         endReply()
+        // Chamada que chegou enquanto a pessoa respondia ou lia outro cartão.
+        Hub.service?.lives?.values?.firstOrNull { it.kind == Live.CALLING && it.key !in hiddenLives }?.let { if (Hub.service?.usable() == true) { notice = null; openLive(it); return } }
         val n = queue.removeFirstOrNull()
         if (n != null) openNotice(n, false) else { notice = null; base() }
     }
@@ -251,7 +272,13 @@ class Island(private val svc: AccessibilityService, private val prefs: Prefs) {
     }
 
     /** Um ajuste de aparência mudou: redesenha o que estiver em repouso. */
-    fun restyle() { if (resting) { mode = if (mode == Mode.NONE) Mode.NONE else Mode.FLASH; if (mode == Mode.FLASH) root?.content?.tag = null; base() } else freshHole() }
+    fun restyle() { if (resting) { mode = if (mode == Mode.NONE) Mode.NONE else Mode.FLASH; if (mode == Mode.FLASH) root?.content?.tag = null; base() } else if (mode == Mode.NOTICE && notice?.pkg == svc.packageName && waiting == null) notice?.let { openNotice(it, false) } else freshHole() }
+
+    /** Repete a animação de desbloqueio para a pessoa ver. Falso quando não dá para mostrar. */
+    fun testUnlock(): Boolean {
+        if (prefs.unlock == 0 || !prefs.island || mode == Mode.CALL || Hub.service?.usable() != true) return false
+        fresh { unlock() }; return true
+    }
 
     /** Cartão de exemplo para a tela de personalização. */
     fun sample() = show(Notice("exemplo", svc.packageName, "Ana", "Você vem jantar? A gente se encontra lá pelas 8.", 0xFF2BE36B.toInt(),
@@ -339,7 +366,7 @@ class Island(private val svc: AccessibilityService, private val prefs: Prefs) {
 
     private fun open() {
         val n = notice ?: return
-        n.open?.let(::launch) ?: svc.packageManager.getLaunchIntentForPackage(n.pkg)?.let { svc.startActivity(it) }
+        n.open?.let(::launch) ?: svc.packageManager.getLaunchIntentForPackage(n.pkg)?.let { runCatching { svc.startActivity(it) } }
         if (n.autoCancel) cancelNotice(n)
         next()
     }
@@ -461,6 +488,7 @@ class Island(private val svc: AccessibilityService, private val prefs: Prefs) {
     /** Desenha o fundo da ilha e posiciona o conteúdo em coordenadas da tela. */
     @SuppressLint("ViewConstructor")
     private inner class Root(ctx: Context) : FrameLayout(ctx) {
+        private val beat = Beat(this)
         val shown = RectF(); var fade = 1f; var tint = AMBER; var card = 0f; var skin = Theme(0); var ox = 0f; var oy = 0f
         var fx: (Brush.(Float, Int) -> Unit)? = null; var fxAt = 0f
         var content: View? = null; private var old: View? = null
@@ -533,7 +561,7 @@ class Island(private val svc: AccessibilityService, private val prefs: Prefs) {
                     it.draw(Brush(c, full, if (moves) android.os.SystemClock.uptimeMillis() % 3_600_000 / 1000f else 2.3f, brush))
                     brush.reset(); brush.color = Color.BLACK; brush.alpha = (255 * t.veil).toInt(); c.drawRect(full, brush)
                     c.restore(); c.restore()
-                    if (moves) postInvalidateDelayed(50)
+                    if (moves) beat.at(50)
                     return
                 }
                 fill.color = Color.BLACK; fill.alpha = 255
@@ -549,7 +577,7 @@ class Island(private val svc: AccessibilityService, private val prefs: Prefs) {
                 c.saveLayerAlpha(r, (255 * opacity * (1 - card)).toInt())
                 it.draw(Brush(c, r, if (artMoves) android.os.SystemClock.uptimeMillis() % 3_600_000 / 1000f else 2.3f, brush))
                 c.restore(); c.restore()
-                if (artMoves) postInvalidateDelayed(if (quiet) 1_500 else 66)
+                if (artMoves) beat.at(if (quiet) 1_500 else 66)
             }
             coat(skin, card)
             line.alpha = 255; line.shader = null
@@ -565,7 +593,7 @@ class Island(private val svc: AccessibilityService, private val prefs: Prefs) {
                     spin.setRotate(android.os.SystemClock.uptimeMillis() % 4_000 * .09f, r.centerX(), r.centerY())
                     line.shader = SweepGradient(r.centerX(), r.centerY(), intArrayOf(c1, c2, c1, c2, c1), null).apply { setLocalMatrix(spin) }
                     edge(c, rad)
-                    postInvalidateDelayed(if (quiet) 1_500 else 50)
+                    beat.at(if (quiet) 1_500 else 50)
                 }
             }
             if (shape > 0 && card > 0) { fill.shader = null; fill.color = Color.BLACK; fill.alpha = (255 * card).toInt(); c.drawRoundRect(hat, hat.height() / 2, hat.height() / 2, fill) }
@@ -599,7 +627,11 @@ class Island(private val svc: AccessibilityService, private val prefs: Prefs) {
                     if (e.actionMasked == MotionEvent.ACTION_UP && !replying) {
                         if (abs(dx) > context.dp(48) && abs(dx) > abs(dy)) { swipe(true); return true }
                         if (dy < -context.dp(20) && abs(dy) > abs(dx)) { swipe(false); return true }
-                        if (dy > context.dp(24) && abs(dy) > abs(dx)) { if (mode == Mode.IDLE) perform(prefs.gDown) else hold(); return true }
+                        if (dy > context.dp(24) && abs(dy) > abs(dx)) {
+                            // Sem o que ampliar, o cartão segue o tempo normal em vez de ficar preso na tela.
+                            when (mode) { Mode.IDLE -> perform(prefs.gDown); Mode.NOTICE, Mode.PILL -> hold(); Mode.CALL -> {}; else -> later(12_000) }
+                            return true
+                        }
                     }
                     if (!resting && mode != Mode.CALL && !replying) later(if (mode == Mode.NOTICE) prefs.seconds * 1000L else 12_000L)
                 }
@@ -724,14 +756,14 @@ class Island(private val svc: AccessibilityService, private val prefs: Prefs) {
     fun answered(text: String) = show(Notice("teste", svc.packageName, "Teste concluído", "Você respondeu: $text", 0xFF2FBF71.toInt(),
         null, svc.packageManager.getApplicationIcon(svc.packageName), null, false, emptyList()))
 
-    private var sentAt = 0L
+    private var sentAt = 0L; private var sent: android.app.Notification.Action? = null
     private fun sendReply(a: android.app.Notification.Action, text: String): Boolean {
         // Alguns teclados avisam duas vezes, e dá para tocar de novo enquanto o cartão fecha.
-        val now = android.os.SystemClock.uptimeMillis(); if (now - sentAt < 1_500) return true
+        val now = android.os.SystemClock.uptimeMillis(); if (a === sent && now - sentAt < 1_500) return true
         val inputs = a.remoteInputs; val i = Intent().addFlags(Intent.FLAG_RECEIVER_FOREGROUND)
         RemoteInput.addResultsToIntent(inputs, i, Bundle().apply { inputs.filter { it.allowFreeFormInput }.forEach { putCharSequence(it.resultKey, text) } })
         RemoteInput.setResultsSource(i, RemoteInput.SOURCE_FREE_FORM_INPUT)
-        return runCatching { a.actionIntent.send(svc, 0, i) }.isSuccess.also { if (it) sentAt = now }
+        return runCatching { a.actionIntent.send(svc, 0, i) }.isSuccess.also { if (it) { sentAt = now; sent = a } }
     }
 
     private fun endReply() {
@@ -772,16 +804,18 @@ class Island(private val svc: AccessibilityService, private val prefs: Prefs) {
     }
 
     private inner class Progress(ctx: Context) : View(ctx) {
+        private val beat = Beat(this)
         private val p = Paint(Paint.ANTI_ALIAS_FLAG)
         override fun onDraw(c: Canvas) {
             val m = music ?: return; val h = height.toFloat()
             p.color = theme.chip; c.drawRoundRect(0f, 0f, width.toFloat(), h, h, h, p)
             if (m.duration > 0) { p.color = theme.ink; c.drawRoundRect(0f, 0f, width * m.position / m.duration.toFloat(), h, h, h, p) }
-            if (m.playing) postInvalidateDelayed(500)
+            if (m.playing) beat.at(500)
         }
     }
 
     private inner class Bars(ctx: Context, color: Int) : View(ctx) {
+        private val beat = Beat(this)
         private val p = Paint(Paint.ANTI_ALIAS_FLAG).apply { this.color = color }
         init { lp(ctx.dp(20), ctx.dp(16)) }
         override fun onDraw(c: Canvas) {
@@ -790,7 +824,7 @@ class Island(private val svc: AccessibilityService, private val prefs: Prefs) {
                 val v = .25f + .75f * abs(kotlin.math.sin(t * (2.6f + i * .7f) + i * 1.3f)); val hh = height * v
                 c.drawRoundRect(i * w * 2, (height - hh) / 2, i * w * 2 + w, (height + hh) / 2, w, w, p)
             }
-            if (root?.quiet != true) postInvalidateDelayed(90) else postInvalidateDelayed(1_000)
+            beat.at(if (root?.quiet != true) 90 else 1_000)
         }
     }
 
@@ -875,6 +909,7 @@ class Island(private val svc: AccessibilityService, private val prefs: Prefs) {
 
     /** Pílula de repouso, nos estilos de PILLS. */
     private inner class IdlePill(ctx: Context, private val h: Hole) : View(ctx) {
+        private val beat = Beat(this)
         private val p = Paint(Paint.ANTI_ALIAS_FLAG); private val r = RectF(); private val font = resources.getFont(R.font.inter_bold)
         override fun onDraw(c: Canvas) {
             val s = Hub.service ?: return; val d = resources.displayMetrics.density
@@ -893,7 +928,7 @@ class Island(private val svc: AccessibilityService, private val prefs: Prefs) {
             }
             // Texto da pessoa e informações ficam dos dois lados da câmera.
             write(words, side / 2 + 2 * d); write(right, width - side / 2 - 2 * d)
-            if (prefs.infoL == 1 || prefs.infoR == 1) postInvalidateDelayed(60_000 - System.currentTimeMillis() % 60_000)
+            if (prefs.infoL == 1 || prefs.infoR == 1) beat.at(60_000 - System.currentTimeMillis() % 60_000)
             // O efeito só usa o lado que ficou livre.
             when (prefs.pill) {
                 1 -> if (right.isEmpty()) colors.forEachIndexed { i, k -> p.color = k; c.drawCircle(width - side / 2, cy + (i - (colors.size - 1) / 2f) * 8 * d, 3 * d, p) }
@@ -919,7 +954,7 @@ class Island(private val svc: AccessibilityService, private val prefs: Prefs) {
             }
         }
         // Escondida em tela cheia, a pílula quase não gasta.
-        private fun again(ms: Long) = postInvalidateDelayed(if (root?.quiet == true) 1_500 else ms)
+        private fun again(ms: Long) = beat.at(if (root?.quiet == true) 1_500 else ms)
     }
 
     /** Painel de controle: botões, brilho, volume e música. */

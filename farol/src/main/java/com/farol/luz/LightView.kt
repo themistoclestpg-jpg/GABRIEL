@@ -65,7 +65,7 @@ class LightView(ctx: Context) : View(ctx) {
         val cycle = onMs + gapMs
         if (!blinkOn(ms, onMs, gapMs)) {
             // Fase apagada: um quadro preto e nada mais até a próxima piscada.
-            postDelayed(tick, cycle - ms % cycle)
+            removeCallbacks(tick); postDelayed(tick, cycle - ms % cycle)
             return
         }
         // Na piscada, entra e sai suave.
@@ -74,7 +74,7 @@ class LightView(ctx: Context) : View(ctx) {
         val turn = if (gapMs > 0) (ms / cycle).toInt() else (ms / 3000).toInt()
         val color = colors[turn % colors.size]
         for (l in lines) draw(c, l, ms / 1000f * speed, color, env)
-        if (isAttachedToWindow) postDelayed(tick, 33)
+        removeCallbacks(tick); if (isAttachedToWindow) postDelayed(tick, 33)
     }
 
     private fun draw(c: Canvas, l: Line, t: Float, color: Int, a: Float) {

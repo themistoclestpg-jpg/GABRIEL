@@ -66,6 +66,7 @@ private class Dusk {
 /** Moldura de todas as telas: fundo, conteúdo que rola, topo e barra de baixo de vidro com desfoque. */
 @SuppressLint("ViewConstructor")
 class Stage(private val act: Activity, title: String, private val main: View, private val bar: View?, back: Boolean) : FrameLayout(act) {
+    private val beat = Beat(this)
     private val dusk = Dusk(); private val still = act.getSystemService(PowerManager::class.java).isPowerSaveMode
     private val small = act.label(title, 18f, bold = true, lines = 1).apply { gravity = Gravity.CENTER; alpha = 0f; importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO }
     private val head = FrameLayout(act)
@@ -108,7 +109,7 @@ class Stage(private val act: Activity, title: String, private val main: View, pr
     private fun back(c: Canvas) = dusk.draw(c, width.toFloat(), height.toFloat(), if (still) 0f else SystemClock.uptimeMillis() % 10_000_000 / 1000f, minOf(offset(), 3_000).toFloat())
 
     // As luzes andam poucos pixels por segundo: cinco quadros bastam e poupam bateria.
-    override fun onDraw(c: Canvas) { back(c); if (!still) postInvalidateDelayed(200) }
+    override fun onDraw(c: Canvas) { back(c); if (!still) beat.at(200) }
 
     override fun drawChild(c: Canvas, v: View, time: Long): Boolean {
         if (v === bar) {

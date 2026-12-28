@@ -239,13 +239,14 @@ class ModelsActivity : Activity() {
 fun Context.showcase(prefs: Prefs, used: () -> Unit): View {
     var at = 0; val art = ModelView(this, 0, true); val name = label("", 18f, bold = true, lines = 1); val note = label("", 13.5f, MUTED, lines = 1)
     val dots = object : View(this) {
+        val beat = Beat(this)
         val p = Paint(Paint.ANTI_ALIAS_FLAG); val since get() = SystemClock.uptimeMillis()
         var t0 = since
         override fun onDraw(c: Canvas) {
             val n = SHOWN; val g = dp(5).toFloat(); val w = (width - g * (n - 1)) / n
             for (i in 0 until n) { val x = i * (w + g); p.color = 0x40FFFFFF; c.drawRoundRect(x, 0f, x + w, height.toFloat(), 9f, 9f, p)
                 if (i == at) { p.color = AMBER; c.drawRoundRect(x, 0f, x + w * ((since - t0) / 5_000f).coerceIn(.12f, 1f), height.toFloat(), 9f, 9f, p) } }
-            postInvalidateDelayed(120)
+            beat.at(120)
         }
     }
     fun put() { val m = MODELS[at]; art.show(m, prefs, at); name.text = m.name; note.text = "${LAYOUTS[m.layout]} · ${MOTIONS[m.motion].name}"; dots.t0 = SystemClock.uptimeMillis() }

@@ -52,6 +52,7 @@ class UnlockPiece(val view: FrameLayout, val art: UnlockView, val w: Float, val 
 /** Fundo com o mesmo desenho dos cartões, para a animação e as prévias. */
 @SuppressLint("ViewConstructor")
 class CardBack(ctx: Context, private val theme: Theme, private val tint: Int, private val corner: Float = ctx.dp(42).toFloat()) : View(ctx) {
+    private val beat = Beat(this)
     private val p = Paint(Paint.ANTI_ALIAS_FLAG); private val r = RectF(); private val d = resources.displayMetrics.density
     override fun onDraw(c: Canvas) {
         // Passa um pouco da borda: a mola abre mais que o tamanho final por um instante.
@@ -60,7 +61,7 @@ class CardBack(ctx: Context, private val theme: Theme, private val tint: Int, pr
         paintTheme(c, r, p, theme, tint, if (moves) SystemClock.uptimeMillis() % 3_600_000 / 1000f else 2.3f)
         p.reset(); p.isAntiAlias = true; p.style = Paint.Style.STROKE; p.strokeWidth = 1.2f * d; r.set(0f, 0f, width.toFloat(), height.toFloat()); theme.line(p, r, tint, 1f)
         r.inset(.6f * d, .6f * d); val q = minOf(r.height() / 2, corner); c.drawRoundRect(r, q, q, p)
-        if (moves) postInvalidateDelayed(50)
+        if (moves) beat.at(50)
     }
 }
 
@@ -103,6 +104,7 @@ fun Context.unlockPiece(u: UnlockSpec, pillW: Float, pillH: Float, camW: Float, 
 /** Topo de um celular que repete a animação. [wide] é a largura da tela imitada, em dp. */
 @SuppressLint("ViewConstructor")
 class UnlockStage(ctx: Context, private val wide: Int, private val wall: Int) : FrameLayout(ctx) {
+    private val beat = Beat(this)
     private val d = resources.displayMetrics.density; private val p = Paint(Paint.ANTI_ALIAS_FLAG); private val brush = Paint()
     private val from = RectF(); private val to = RectF(); private val r = RectF(); private val path = Path(); private val seen = Rect()
     private var piece: UnlockPiece? = null; private var spec: UnlockSpec? = null; private var t0 = 0L; private var k = 1f; private var pill: Theme? = null; private var skin = 0; private var own: Theme? = null
@@ -142,7 +144,7 @@ class UnlockStage(ctx: Context, private val wide: Int, private val wall: Int) : 
         val y = from.centerY(); p.color = Color.BLACK; c.drawCircle(w / 2, y, 6.5f * d, p); p.color = 0xFF232B42.toInt(); c.drawCircle(w / 2, y, 2.6f * d, p)
         c.restore()
         // Fora da tela, só confere de vez em quando se voltou.
-        if (!still) if (getGlobalVisibleRect(seen)) postInvalidateDelayed(20) else postInvalidateDelayed(400)
+        if (!still) beat.at(if (getGlobalVisibleRect(seen)) 20 else 400)
     }
 
     private companion object {
@@ -182,19 +184,24 @@ class UnlockActivity : Activity() {
     }
 
     private fun test(warn: Boolean) {
-        if (Hub.service?.island?.unlock() != true && warn) Toast.makeText(this, if (prefs.unlock == 0) "Ligue a animação para testar." else "Deixe a ilha ligada, sem nada aberto nela, e tente de novo.", Toast.LENGTH_LONG).show()
+        if (Hub.service?.island?.testUnlock() != true && warn) Toast.makeText(this, if (prefs.unlock == 0) "Ligue a animação para testar." else "Ligue a ilha para testar.", Toast.LENGTH_LONG).show()
     }
 
+    private val marks = ArrayList<() -> Unit>()
     private fun models() {
+        marks.clear()
         UNLOCK_MODELS.chunked(2).forEachIndexed { line, pair ->
             page.addView(row().apply {
                 pair.forEachIndexed { n, m ->
-                    val i = line * 2 + n; val on = prefs.unlock > 0 && m.matches(prefs)
+                    val i = line * 2 + n
                     addView(column(FrameLayout(context).apply { background = shape(0xFF14182C.toInt(), dp(20)); clipToOutline = true; addView(UnlockStage(context, 300, line + n).apply { show(m.spec, prefs) }) }.lp(MATCH_PARENT, dp(124)),
-                        label(m.name, 15.5f, if (on) AMBER else TEXT, true, 1).lp(l = 8, t = 11), label("${UNLOCKS[m.spec.kind]} · ${UNLOCK_FORMS[m.spec.form]}", 12.5f, MUTED, lines = 1).lp(l = 8, t = 4)).apply {
-                        setPadding(dp(6), dp(6), dp(6), dp(13)); background = tappable(if (on) shape(PANEL, dp(26), AMBER, dp(2)) else Glass(dp(26).toFloat(), PANEL), dp(26))
-                        isSelected = on; contentDescription = "Usar ${UNLOCK_MODELS[i].name}"
-                        setOnClickListener { val was = prefs.unlock; m.apply(prefs); if (was == 0) recreate() else draw(); test(false) }
+                        label(m.name, 15.5f, TEXT, true, 1).lp(l = 8, t = 11), label("${UNLOCKS[m.spec.kind]} · ${UNLOCK_FORMS[m.spec.form]}", 12.5f, MUTED, lines = 1).lp(l = 8, t = 4)).apply {
+                        setPadding(dp(6), dp(6), dp(6), dp(13))
+                        // Só o realce muda ao escolher; refazer a grade reiniciaria todas as prévias.
+                        val mark = { val now = prefs.unlock > 0 && m.matches(prefs); isSelected = now; (getChildAt(1) as android.widget.TextView).setTextColor(if (now) AMBER else TEXT)
+                            background = tappable(if (now) shape(PANEL, dp(26), AMBER, dp(2)) else Glass(dp(26).toFloat(), PANEL), dp(26)) }
+                        mark(); marks += mark; contentDescription = "Usar ${UNLOCK_MODELS[i].name}"
+                        setOnClickListener { val was = prefs.unlock; m.apply(prefs); if (was == 0) recreate() else { marks.forEach { it() }; drawBar() }; test(false) }
                     }.lp(0, weight = 1f, l = 4, r = 4))
                 }
             }.wide(10))

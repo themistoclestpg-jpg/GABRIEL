@@ -13,6 +13,13 @@ fun shouldAlert(f: NotifFacts): Boolean =
     !f.own && !f.ongoing && !f.groupSummary && !f.silent && !f.blockedByDnd && f.hasText &&
         f.category !in SKIP && !(f.seen && (f.onlyAlertOnce || f.sameText))
 
+/**
+ * Marca do que a notificação diz, para não alertar de novo em atualizações iguais.
+ * Em conversas a hora entra na conta: dois "oi" seguidos são duas mensagens. No teste do Farol, toda vez conta.
+ */
+fun mark(title: String, text: String, category: String?, at: Long, test: Boolean, now: Long): Int =
+    listOf(title, text, if (test) now else if (category == "msg") at else 0L).hashCode()
+
 /** Horas em minutos desde a meia-noite; o intervalo pode atravessar a meia-noite. */
 fun inQuiet(now: Int, from: Int, to: Int): Boolean =
     if (from <= to) now in from until to else now >= from || now < to

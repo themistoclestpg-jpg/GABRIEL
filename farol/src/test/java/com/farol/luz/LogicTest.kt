@@ -144,6 +144,13 @@ class LogicTest {
         assertEquals(UNLOCK_MODELS.size, UNLOCK_MODELS.map { it.name }.toSet().size); assertEquals(UNLOCK_MODELS.size, UNLOCK_MODELS.map { it.spec }.toSet().size)
     }
 
+    @Test fun repeatedTestsAndMessagesAlertAgain() {
+        fun m(cat: String?, at: Long, test: Boolean = false, now: Long = 0) = mark("Ana", "Oi", cat, at, test, now)
+        assertEquals(m(null, 1), m(null, 2)) // atualização igual de um app comum: não repete
+        assertEquals(m("msg", 1), m("msg", 1)); assertNotEquals(m("msg", 1), m("msg", 2)) // dois "oi" são duas mensagens
+        assertNotEquals(m(null, 1, true, 10), m(null, 1, true, 11)) // o teste funciona quantas vezes a pessoa tocar
+    }
+
     @Test fun noticeSizesFitTheSliders() {
         for ((n, s) in NOTICE_SIZES) assertTrue(n, s.w in 60..100 && s.h in 0..80 && s.zoom in 75..140 && s.lines in 1..6)
         assertEquals(NOTICE_SIZES.size, NOTICE_SIZES.map { it.second }.toSet().size); assertTrue(NOTICE_SIZES.any { it.second == NoticeSize() })

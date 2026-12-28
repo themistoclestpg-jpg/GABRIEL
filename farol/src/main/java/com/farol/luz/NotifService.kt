@@ -46,7 +46,12 @@ class NotifService : NotificationListenerService() {
     /** Aproveita o que já estava na barra quando os serviços se conectam, sem alertar de novo. */
     fun seed() {
         val now = runCatching { activeNotifications }.getOrNull() ?: return
-        for (s in now) { last[s.key] = textOf(s.notification).hashCode(); live(s)?.let { Hub.service?.livePosted(it) } }
+        // O que saiu da barra enquanto o Android nos deixou desligados não pode ficar preso na pílula.
+        val keys = now.mapTo(HashSet()) { it.key }
+        last.keys.retainAll(keys)
+        Hub.service?.let { s -> (s.lives.keys + s.unread.keys).filter { it !in keys }.forEach { s.liveRemoved(it); s.noticeRemoved(it) } }
+        // Uma notificação malformada de outro app não pode derrubar o serviço.
+        for (s in now) runCatching { last[s.key] = markOf(s); live(s)?.let { Hub.service?.livePosted(it) } }
     }
 
     override fun onListenerDisconnected() {
@@ -62,13 +67,17 @@ class NotifService : NotificationListenerService() {
     }
 
     override fun onNotificationPosted(sbn: StatusBarNotification, map: RankingMap) {
+        runCatching { posted(sbn, map) }.onFailure { android.util.Log.w("Farol", "Notificação ignorada", it) }
+    }
+
+    private fun posted(sbn: StatusBarNotification, map: RankingMap) {
         val svc = Hub.service ?: return
         val n = sbn.notification; val prefs = Prefs(this)
         val live = if (prefs.live && prefs.appOn(sbn.packageName) && sbn.packageName != packageName) live(sbn) else null
         if (live != null) { svc.livePosted(live); return }
         svc.liveRemoved(sbn.key)
         val rank = Ranking(); val ranked = map.getRanking(sbn.key, rank)
-        val words = textOf(n)
+        val words = textOf(n); val mark = markOf(sbn)
         val facts = NotifFacts(
             own = sbn.packageName == packageName && n.channelId != TEST_CHANNEL,
             ongoing = sbn.isOngoing,
@@ -79,9 +88,9 @@ class NotifService : NotificationListenerService() {
             hasText = words.first.isNotBlank() || words.second.isNotBlank(),
             onlyAlertOnce = n.flags and Notification.FLAG_ONLY_ALERT_ONCE != 0,
             seen = sbn.key in last,
-            sameText = last[sbn.key] == words.hashCode(),
+            sameText = last[sbn.key] == mark,
         )
-        last[sbn.key] = words.hashCode()
+        last[sbn.key] = mark
         if (!shouldAlert(facts) || !prefs.appOn(sbn.packageName)) return
         val pm = packageManager
         val appIcon = runCatching { pm.getApplicationIcon(sbn.packageName) }.getOrNull()
@@ -93,6 +102,9 @@ class NotifService : NotificationListenerService() {
             n.contentIntent, n.flags and Notification.FLAG_AUTO_CANCEL != 0, n.actions?.toList().orEmpty(),
         ))
     }
+
+    private fun markOf(s: StatusBarNotification) = textOf(s.notification).let { (a, b) ->
+        mark(a, b, s.notification.category, s.notification.`when`, s.packageName == packageName, android.os.SystemClock.uptimeMillis()) }
 
     private fun live(sbn: StatusBarNotification): LiveItem? {
         val n = sbn.notification; val e = n.extras; val acts = n.actions?.toList().orEmpty()
