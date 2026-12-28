@@ -28,6 +28,9 @@ val TILES = listOf(
     Tile("saver", "Economia", R.drawable.ic_saver, true), Tile("hotspot", "Roteador", R.drawable.ic_hotspot, true),
 )
 
+val INFOS = listOf("Nada", "Hora", "Data", "Bateria", "Próximo alarme", "Não lidas", "Meu texto")
+val ACTIONS = listOf("Nada", "Painel de controle", "Linha de apps", "Abrir notificações", "Lanterna", "Captura de tela", "Bloquear", "Câmera", "Tela do Farol")
+
 /** Lê e muda os controles rápidos do celular. */
 class Controls(private val svc: AccessibilityService, private val changed: () -> Unit) {
     private val audio = svc.getSystemService(AudioManager::class.java)

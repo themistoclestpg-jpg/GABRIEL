@@ -2,7 +2,9 @@ package com.farol.luz
 
 import android.accessibilityservice.AccessibilityService
 import android.annotation.SuppressLint
+import android.app.AlarmManager
 import android.app.KeyguardManager
+import android.app.PendingIntent
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
@@ -32,6 +34,7 @@ class FarolService : AccessibilityService(), SensorEventListener {
     val lives = LinkedHashMap<String, LiveItem>()
     var battery = 100; private set
     private var ringer = -1
+    private var lockedAtShow = false
     private lateinit var prefs: Prefs
     private val main = Handler(Looper.getMainLooper())
     private val power by lazy { getSystemService(PowerManager::class.java) }
@@ -53,14 +56,18 @@ class FarolService : AccessibilityService(), SensorEventListener {
                     LightActivity.current?.finish()
                     act(state.screenOff(), viaSensor = true)
                 }
-                Intent.ACTION_USER_PRESENT -> unlocked()
+                // Se o celular ainda não tinha travado, este aviso chega só porque a luz ligou a tela.
+                Intent.ACTION_USER_PRESENT -> if (!state.showing || lockedAtShow) unlocked()
                 Intent.ACTION_BATTERY_CHANGED -> {
+                    val before = battery
                     battery = i.getIntExtra(BatteryManager.EXTRA_LEVEL, 0) * 100 / maxOf(1, i.getIntExtra(BatteryManager.EXTRA_SCALE, 100))
+                    val plugged = i.getIntExtra(BatteryManager.EXTRA_PLUGGED, 0) != 0
+                    if (prefs.lowBattery && !plugged && usable() && LOW.any { before > it && battery <= it }) island.flash(R.drawable.ic_alert, "$battery%", 0xFFFF6B6B.toInt())
                     island.idleChanged()
                 }
                 AudioManager.RINGER_MODE_CHANGED_ACTION -> {
                     val m = i.getIntExtra(AudioManager.EXTRA_RINGER_MODE, 2)
-                    if (ringer != -1 && ringer != m && prefs.devices && usable()) island.flash(when (m) { 0 -> R.drawable.ic_mute; 1 -> R.drawable.ic_vibrate; else -> R.drawable.ic_sound },
+                    if (ringer != -1 && ringer != m && prefs.ringer && usable()) island.flash(when (m) { 0 -> R.drawable.ic_mute; 1 -> R.drawable.ic_vibrate; else -> R.drawable.ic_sound },
                         when (m) { 0 -> "Mudo"; 1 -> "Vibrar"; else -> "Som" }, if (m == 2) AMBER else 0xFFFF6B6B.toInt())
                     ringer = m
                     island.panelChanged()
@@ -124,7 +131,7 @@ class FarolService : AccessibilityService(), SensorEventListener {
             if (prefs.island && usable()) island.show(n)
             return
         }
-        if (!prefs.light || prefs.inQuietNow()) return
+        if (!prefs.light || prefs.inQuietNow() || battery < prefs.minBattery) return
         // O processador pode voltar a dormir antes de a tela abrir.
         power.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "farol:aviso").acquire(5_000)
         val lit = state.showing
@@ -145,7 +152,14 @@ class FarolService : AccessibilityService(), SensorEventListener {
     fun liveRemoved(key: String) { if (lives.remove(key) != null) island.liveEnded(key) }
 
     fun dismissLight() = act(state.dismissed())
-    fun timeoutLight() = act(state.timeout())
+    fun timeoutLight() {
+        act(state.timeout())
+        if (prefs.remind > 0 && state.expired) getSystemService(AlarmManager::class.java).setAndAllowWhileIdle(AlarmManager.ELAPSED_REALTIME_WAKEUP,
+            android.os.SystemClock.elapsedRealtime() + prefs.remind * 60_000L, PendingIntent.getBroadcast(this, 3, Intent(this, Reminder::class.java), PendingIntent.FLAG_IMMUTABLE))
+    }
+    fun remind() {
+        if (prefs.light && prefs.remind > 0 && !prefs.inQuietNow() && battery >= prefs.minBattery && !power.isInteractive) act(state.remind(), viaSensor = true)
+    }
 
     private fun colors() = state.pending.values.toList()
     private fun unlocked() { act(state.unlocked()); island.musicChanged() }
@@ -164,6 +178,7 @@ class FarolService : AccessibilityService(), SensorEventListener {
         when (todo) {
             Act.NONE -> {}
             Act.SHOW -> {
+                lockedAtShow = guard.isKeyguardLocked
                 startActivity(Intent(this, LightActivity::class.java)
                     .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_NO_ANIMATION or Intent.FLAG_ACTIVITY_NO_USER_ACTION))
                 main.removeCallbacks(watchdog); main.postDelayed(watchdog, 5_000)
@@ -173,7 +188,7 @@ class FarolService : AccessibilityService(), SensorEventListener {
                 performGlobalAction(GLOBAL_ACTION_LOCK_SCREEN)
                 main.postDelayed({ if (!state.showing) LightActivity.current?.finish() }, 1_500)
             }
-            Act.CLOSE -> LightActivity.current?.finish()
+            Act.CLOSE -> { LightActivity.current?.finish(); main.postDelayed({ island.refresh() }, 400) }
         }
         if (!state.waiting) listen(false)
     }
@@ -204,9 +219,14 @@ class FarolService : AccessibilityService(), SensorEventListener {
     private fun Handler.hasCallbacksCompat() = android.os.Build.VERSION.SDK_INT < 29 || hasCallbacks(settle)
 
     private companion object {
+        val LOW = listOf(20, 10, 5)
         val PHONES = setOf(AudioDeviceInfo.TYPE_BLUETOOTH_A2DP, AudioDeviceInfo.TYPE_WIRED_HEADPHONES, AudioDeviceInfo.TYPE_WIRED_HEADSET,
             AudioDeviceInfo.TYPE_USB_HEADSET, 26 /* fone BLE */)
     }
 
     override fun onAccuracyChanged(s: Sensor?, a: Int) {}
+}
+
+class Reminder : BroadcastReceiver() {
+    override fun onReceive(c: Context, i: Intent) { Hub.service?.remind() }
 }

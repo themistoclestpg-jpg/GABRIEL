@@ -16,11 +16,11 @@ import android.widget.LinearLayout
 import android.widget.TextView
 
 const val AMBER = 0xFFFFB547.toInt()
-const val INK = 0xFF0D1017.toInt()
-const val PANEL = 0xFF171C27.toInt()
-const val PANEL2 = 0xFF242B3A.toInt()
+const val INK = 0xFF11121F.toInt()
+const val PANEL = 0x99181A2B.toInt()
+const val PANEL2 = 0x24FFFFFF
 const val TEXT = 0xFFF2F4F8.toInt()
-const val MUTED = 0xFFA3ACBD.toInt()
+const val MUTED = 0xFFB3BACF.toInt()
 
 fun Context.dp(v: Number): Int = (v.toFloat() * resources.displayMetrics.density + .5f).toInt()
 
@@ -33,13 +33,14 @@ fun tappable(bg: Drawable?, radius: Int): Drawable =
 
 fun Context.label(s: CharSequence, size: Float, color: Int = TEXT, bold: Boolean = false, lines: Int = 0) = TextView(this).apply {
     text = s; textSize = size; setTextColor(color); includeFontPadding = false
-    if (bold) typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
+    typeface = resources.getFont(if (bold) R.font.inter_bold else R.font.inter)
+    if (bold && size >= 20) letterSpacing = -.02f
     if (lines > 0) { maxLines = lines; ellipsize = TextUtils.TruncateAt.END }
 }
 
 fun Context.button(s: String, bg: Int, fg: Int, click: () -> Unit) = label(s, 14f, fg, true).apply {
-    gravity = Gravity.CENTER; minHeight = dp(44); setPadding(dp(18), dp(8), dp(18), dp(8))
-    background = tappable(shape(bg, dp(22)), dp(22)); setOnClickListener { click() }
+    gravity = Gravity.CENTER; minHeight = dp(48); setPadding(dp(20), dp(8), dp(20), dp(8))
+    background = tappable(if (bg == PANEL2) Glass(dp(24).toFloat(), bg) else shape(bg, dp(24)), dp(24)); setOnClickListener { click() }
 }
 
 fun Context.row(vararg v: View) = LinearLayout(this).apply { gravity = Gravity.CENTER_VERTICAL; v.forEach { addView(it) } }

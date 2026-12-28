@@ -10,6 +10,7 @@ class LightState {
     var near = false
     private var screenOn = true
     private var armed = false
+    var expired = false; private set
 
     val waiting get() = armed && pending.isNotEmpty()
 
@@ -30,8 +31,10 @@ class LightState {
         return if (showing) dismissed() else decide()
     }
 
-    fun dismissed(): Act { armed = false; return if (showing) { showing = false; Act.CLOSE } else Act.NONE }
-    fun timeout(): Act { armed = false; return decide() }
+    fun dismissed(): Act { armed = false; expired = false; return if (showing) { showing = false; Act.CLOSE } else Act.NONE }
+    fun timeout(): Act { armed = false; expired = pending.isNotEmpty(); return decide() }
+    /** Lembrete: acende de novo o que apagou sozinho e continua sem ler. */
+    fun remind(): Act { if (expired && pending.isNotEmpty()) armed = true; expired = false; return decide() }
     fun unlocked(): Act { pending.clear(); return dismissed() }
     /** A tela preta não abriu: volta ao estado anterior para o próximo aviso tentar de novo. */
     fun failed() { showing = false }

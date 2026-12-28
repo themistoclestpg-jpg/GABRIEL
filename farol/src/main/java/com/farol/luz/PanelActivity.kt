@@ -3,7 +3,6 @@ package com.farol.luz
 import android.app.Activity
 import android.os.Bundle
 import android.widget.LinearLayout
-import android.widget.ScrollView
 
 /** Escolhe quais botões aparecem no painel da ilha e em que ordem. */
 class PanelActivity : Activity() {
@@ -13,13 +12,10 @@ class PanelActivity : Activity() {
     override fun onCreate(b: Bundle?) {
         super.onCreate(b)
         list = card()
-        val body = column(label("Painel de controle", 26f, bold = true).lp(l = 4, t = 16),
-            label("O Android não deixa apps ligarem Wi-Fi, Bluetooth e modo avião direto. Esses botões abrem o ajuste certo.", 14f, MUTED).apply { setLineSpacing(0f, 1.15f) }.lp(l = 4, t = 8, b = 16),
-            list.wide()).apply { setPadding(dp(16), 0, dp(16), dp(32)) }
-        val scroll = ScrollView(this).apply { addView(body); isVerticalScrollBarEnabled = false }
-        @Suppress("DEPRECATION")
-        scroll.setOnApplyWindowInsetsListener { v, i -> v.setPadding(0, i.systemWindowInsetTop, 0, i.systemWindowInsetBottom); i }
-        setContentView(scroll); draw()
+        val body = column(label("Painel de controle", 32f, bold = true).lp(l = 4, t = 8),
+            label("O Android não deixa apps ligarem Wi-Fi, Bluetooth e modo avião direto. Esses botões abrem o ajuste certo.", 14f, MUTED).apply { setLineSpacing(0f, 1.15f) }.lp(l = 4, t = 10, b = 20),
+            list.wide())
+        stage("Painel de controle", body); draw()
     }
 
     private fun draw() {

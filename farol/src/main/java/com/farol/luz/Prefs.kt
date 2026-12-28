@@ -20,7 +20,7 @@ class Prefs(private val ctx: Context) {
     val speed get() = sp.getInt("speed", 100)
     val thick get() = sp.getInt("thick", 100)
     val onSec get() = sp.getInt("onSec", 4)
-    val gapSec get() = sp.getInt("gapSec", 8)
+    val gapSec get() = sp.getInt("gapSec", 4)
     val blink get() = sp.getBoolean("blink", true)
     /** 0 = até desbloquear. */
     val minutes get() = sp.getInt("minutes", 30)
@@ -32,6 +32,47 @@ class Prefs(private val ctx: Context) {
 
     val theme get() = sp.getInt("theme", 0)
     val layout get() = sp.getInt("layout", 0)
+    // Personalização da ilha; medidas em dp.
+    val ix get() = sp.getInt("ix", 0)
+    val iy get() = sp.getInt("iy", 0)
+    val pillW get() = sp.getInt("pillW", 0)
+    val pillH get() = sp.getInt("pillH", 0)
+    val cardW get() = sp.getInt("cardW", 100)
+    val corner get() = sp.getInt("corner", 28)
+    val opacity get() = sp.getInt("opacity", 100)
+    val pillSkin get() = sp.getInt("pillSkin", 0)
+    val pillMove get() = sp.getBoolean("pillMove", true)
+    /** Favoritos da galeria, pelo nome do desenho. */
+    val stars: Set<String> get() = sp.getString("stars", "").orEmpty().split(',').filter { it.isNotEmpty() }.toSet()
+    val color1 get() = sp.getInt("color1", 0xFF6A5BFF.toInt())
+    val color2 get() = sp.getInt("color2", 0xFFFF4DA6.toInt())
+    val border get() = sp.getInt("border", 0)
+    val borderW get() = sp.getInt("borderW", 2)
+    val pillText: String get() = sp.getString("pillText", "").orEmpty()
+    /** Animação de abertura; índice de MOTIONS. */
+    val motion get() = sp.getInt("motion", 0)
+    val animSpeed get() = sp.getInt("animSpeed", 100)
+    val haptic get() = sp.getBoolean("haptic", true)
+    val hideFull get() = sp.getBoolean("hideFull", true)
+    /** O que a pílula mostra de cada lado da câmera; índices de INFOS. */
+    val infoL get() = sp.getInt("infoL", 0)
+    val infoR get() = sp.getInt("infoR", 0)
+    val note: String get() = sp.getString("note", "").orEmpty()
+    val countName: String get() = sp.getString("countName", "").orEmpty()
+    val countAt get() = sp.getLong("countAt", 0)
+    val quick get() = sp.getBoolean("quick", true)
+    val quick1: String get() = sp.getString("quick1", "Ok 👍").orEmpty()
+    val quick2: String get() = sp.getString("quick2", "Já te respondo").orEmpty()
+    /** Ações dos gestos na pílula; índices de ACTIONS. */
+    val gTap get() = sp.getInt("gTap", 1)
+    val gHold get() = sp.getInt("gHold", 2)
+    val gSide get() = sp.getInt("gSide", 0)
+    val gDown get() = sp.getInt("gDown", 3)
+    val row: List<String> get() = sp.getString("row", "").orEmpty().split(',').filter { it.isNotEmpty() }
+    val lowBattery get() = sp.getBoolean("lowBattery", true)
+    val ringer get() = sp.getBoolean("ringer", true)
+    val minBattery get() = sp.getInt("minBattery", 0)
+    val remind get() = sp.getInt("remind", 0)
     val idle get() = sp.getBoolean("idle", true)
     val pill get() = sp.getInt("pill", 1)
     val live get() = sp.getBoolean("live", true)
@@ -48,7 +89,7 @@ class Prefs(private val ctx: Context) {
     val scale get() = sp.getInt("scale", 100)
 
     fun put(key: String, v: Any) = sp.edit().run {
-        when (v) { is Boolean -> putBoolean(key, v); is Int -> putInt(key, v); is String -> putString(key, v); else -> error(key) }
+        when (v) { is Boolean -> putBoolean(key, v); is Int -> putInt(key, v); is String -> putString(key, v); is Long -> putLong(key, v); else -> error(key) }
         apply()
     }
 

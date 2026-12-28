@@ -3,7 +3,7 @@ package com.farol.luz
 import android.Manifest
 import android.app.Activity
 import android.app.NotificationManager
-import android.app.TimePickerDialog
+import android.view.Gravity
 import android.content.ComponentName
 import android.content.Intent
 import android.content.pm.PackageManager
@@ -25,20 +25,26 @@ class MainActivity : Activity() {
     private val prefs by lazy { Prefs(this) }
     private lateinit var body: LinearLayout
     private lateinit var setup: LinearLayout
-    private lateinit var preview: LightView
     private var afterPermission: (() -> Unit)? = null
+
+    private var tab = 0
 
     override fun onCreate(b: Bundle?) {
         super.onCreate(b)
-        body = column().apply { setPadding(dp(16), dp(16), dp(16), dp(32)) }
-        val scroll = ScrollView(this).apply { addView(body); isVerticalScrollBarEnabled = false; clipToPadding = false }
-        @Suppress("DEPRECATION")
-        scroll.setOnApplyWindowInsetsListener { v, i -> v.setPadding(0, i.systemWindowInsetTop, 0, i.systemWindowInsetBottom); i }
-        setContentView(scroll)
-        build()
+        tab = b?.getInt("tab") ?: 0
+        body = column()
+        val bar = Tabs(this, listOf("Ilha" to R.drawable.ic_island, "Ferramentas" to R.drawable.ic_tools, "Luz" to R.drawable.ic_ring, "Ajustes" to R.drawable.ic_gear), tab) {
+            tab = it; build(); (body.parent as ScrollView).scrollTo(0, 0)
+            // A tela nova sobe um pouco enquanto aparece.
+            body.alpha = 0f; body.translationY = dp(18).toFloat(); body.animate().alpha(1f).translationY(0f).setDuration(320).setInterpolator(EASE).start()
+        }.apply { background = Glass(dp(36).toFloat(), 0, .45f) }
+        frame = stage("Farol", body, bar, back = false)
     }
+    private lateinit var frame: Stage
 
-    override fun onResume() { super.onResume(); drawSetup(); preview.restart() }
+    override fun onSaveInstanceState(o: Bundle) { super.onSaveInstanceState(o); o.putInt("tab", tab) }
+    // Refaz ao voltar, para os resumos mostrarem o que mudou nas outras telas.
+    override fun onResume() { super.onResume(); build() }
 
     private fun hasNotif() = getSystemService(NotificationManager::class.java)
         .isNotificationListenerAccessGranted(ComponentName(this, NotifService::class.java))
@@ -95,82 +101,105 @@ class MainActivity : Activity() {
         afterPermission = null
     }
 
+    private fun page(id: String) = startActivity(Intent(this, PageActivity::class.java).putExtra("page", id))
+    private fun title(t: String) { frame.title(t); body.addView(label(t, 34f, bold = true).lp(l = 4, t = 20, b = 20)) }
+
     private fun build() {
-        preview = LightView(this).apply {
-            colors = listOf(prefs.colorOf(packageName)); style = prefs.style; place = prefs.place; speed = prefs.speed / 100f; thick = prefs.thick / 100f; corner = dp(22).toFloat()
-            importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
-            addOnLayoutChangeListener { _, l, _, r, bt, _, _, _, _ ->
-                val s = dp(30).toFloat(); val want = Hole((r - l) / 2f, bt / 2f, s, s); if (hole != want) hole = want
-            }
+        body.removeAllViews(); setup = card()
+        when (tab) { 0 -> island(); 1 -> tools(); 2 -> light(); else -> settings() }
+        drawSetup()
+    }
+
+    private fun island() {
+        title("Farol")
+        body.addView(setup.lp(MATCH_PARENT, b = 16))
+        body.addView(card(
+            Hero(this, prefs).apply { background = shape(0xFF14182C.toInt(), dp(22)); clipToOutline = true }.lp(MATCH_PARENT, dp(236), t = 8),
+            row(label("Veja na sua ilha de verdade", 14f, MUTED).lp(0, weight = 1f, r = 12), button("Testar a ilha", AMBER, INK) { ready { sendDemo(applicationContext) } }).wide(16),
+            toggle("Ilha de notificações", "No topo da tela, ao redor da câmera", prefs.island) { prefs.put("island", it); renew() }.wide(8)).wide())
+        val all = label("Ver tudo", 15f, AMBER, true).apply { gravity = Gravity.CENTER; minHeight = dp(48); setPadding(dp(8), 0, dp(4), 0); setOnClickListener { startActivity(Intent(this@MainActivity, IslandActivity::class.java)) } }
+        body.addView(row(label("Visuais rápidos", 21f, bold = true).lp(0, weight = 1f, l = 4), all).lp(MATCH_PARENT, t = 20, b = 4))
+        val line = row()
+        for (i in (listOf(prefs.pillSkin) + listOf(1, 0, 6, 15, 20, 5, 14, 11, 18)).distinct().take(8)) {
+            val on = i == prefs.pillSkin
+            line.addView(column(FrameLayout(this).apply {
+                background = shape(PANEL2, dp(20)); clipToOutline = true; addView(SkinView(this@MainActivity, i, false, Theme(prefs.theme, prefs.color1, prefs.color2, Photo.get(this@MainActivity)), true))
+                foreground = shape(0, dp(20), if (on) AMBER else 0x40FFFFFF, dp(if (on) 2.4f else 1f))
+            }.lp(dp(124), dp(80)), label(SKINS[i].name, 13.5f, if (on) AMBER else TEXT, true, 1).apply { gravity = Gravity.CENTER }.lp(dp(124), t = 9)).apply {
+                contentDescription = SKINS[i].name; isSelected = on; setOnClickListener { prefs.put("pillSkin", i); Hub.service?.island?.restyle(); build() }
+            }.lp(r = 12))
         }
-        body.addView(row(label("Farol", 30f, bold = true).lp(0, weight = 1f)).lp(MATCH_PARENT, l = 4, t = 8, b = 16))
-        body.addView(FrameLayout(this).apply { background = shape(0xFF000000.toInt(), dp(22)); clipToOutline = true; addView(preview) }.lp(MATCH_PARENT, dp(170)))
-        body.addView(row(
-            button("Testar luz", AMBER, INK) { ready {
+        body.addView(android.widget.HorizontalScrollView(this).apply { isHorizontalScrollBarEnabled = false; addView(line) }.wide())
+        body.addView(heading("Personalizar"))
+        body.addView(card(
+            item(R.drawable.ic_palette, "Design da ilha", "Estilos prontos, posição, tamanho, vidro, cores e foto") { startActivity(Intent(this, IslandActivity::class.java)) },
+            item(R.drawable.ic_speed, "Animação", "${MOTIONS[prefs.motion].name} · Velocidade ${prefs.animSpeed}%") { startActivity(Intent(this, IslandActivity::class.java).putExtra("tab", 2)) },
+            item(R.drawable.ic_eye, "Visibilidade", "Pílula fixa, tela cheia e privacidade") { page("visible") },
+            item(R.drawable.ic_camera, "Posição da câmera", "Alinhe a ilha e o anel com a sua câmera") { startActivity(Intent(this, CalibrateActivity::class.java)) },
+        ).wide())
+        body.addView(heading("Notificações e comportamento"))
+        body.addView(card(
+            item(R.drawable.ic_sound, "Notificações", "Quais apps aparecem e com que cor") { startActivity(Intent(this, AppsActivity::class.java)) },
+            item(R.drawable.ic_music, "Música e atividades", "Player, chamadas, timers, rotas e downloads") { page("live") },
+            item(R.drawable.ic_alert, "Central de alertas", "Bateria, recarga, fone e som") { page("alerts") },
+            item(R.drawable.ic_clock, "Tempo na tela", "Cartão fica ${prefs.seconds} segundos") { page("time") },
+            item(R.drawable.ic_info, "Como usar", null) { page("help") },
+        ).wide())
+    }
+
+    private fun tools() {
+        title("Ferramentas")
+        val pins = listOfNotNull(prefs.note.takeIf { it.isNotBlank() }?.let { "Nota" }, if (prefs.countAt > 0) "Contagem" else null)
+        body.addView(card(
+            item(R.drawable.ic_info, "Informações na pílula", "${INFOS[prefs.infoL]} · ${INFOS[prefs.infoR]}") { page("info") },
+            item(R.drawable.ic_pin, "Fixados", pins.joinToString(" e ").ifEmpty { "Nota ou contagem regressiva sempre à vista" }) { page("pins") },
+        ).wide())
+        body.addView(heading("Acesso rápido"))
+        body.addView(card(
+            item(R.drawable.ic_tools, "Painel de controle", "${prefs.panel.size} botões") { startActivity(Intent(this, PanelActivity::class.java)) },
+            item(R.drawable.ic_reply, "Resposta rápida", if (prefs.quick) listOf(prefs.quick1, prefs.quick2).filter { it.isNotBlank() }.joinToString(" · ") else "Desligada") { page("quick") },
+            item(R.drawable.ic_touch, "Gestos da ilha", "Toque: ${ACTIONS[prefs.gTap]}") { page("gestures") },
+            item(R.drawable.ic_apps, "Linha de apps", if (prefs.row.isEmpty()) "Escolha até 5 apps" else "${prefs.row.size} apps") { startActivity(Intent(this, AppsActivity::class.java).putExtra("row", true)) },
+        ).wide())
+    }
+
+    private fun light() {
+        title("Luz")
+        val preview = lightPreview(prefs)
+        body.addView(card(
+            preview.lp(MATCH_PARENT, dp(210), t = 8),
+            row(label("Prévia com a tela apagada", 14f, MUTED).lp(0, weight = 1f, r = 12), button("Testar a luz", AMBER, INK) { ready {
                 toast("A tela vai apagar e a luz acende em alguns segundos.")
-                Handler(Looper.getMainLooper()).postDelayed({ Hub.service?.performGlobalAction(AccessibilityService.GLOBAL_ACTION_LOCK_SCREEN) }, 1_500)
-                Handler(Looper.getMainLooper()).postDelayed({ sendDemo(applicationContext) }, 5_000)
-            } }.lp(0, weight = 1f),
-            button("Testar ilha", PANEL2, TEXT) { ready { sendDemo(applicationContext) } }.lp(0, weight = 1f, l = 10),
-        ).wide(12))
-        setup = card(); body.addView(setup.wide(16))
-
-        body.addView(heading("Luz com a tela apagada"))
-        val quietHours = row()
-        fun drawQuiet() {
-            quietHours.removeAllViews(); quietHours.visibility = if (prefs.quiet) View.VISIBLE else View.GONE
-            fun time(key: String, name: String, v: Int) = button("$name ${"%02d:%02d".format(v / 60, v % 60)}", PANEL2, TEXT) {
-                TimePickerDialog(this, { _, h, m -> prefs.put(key, h * 60 + m); drawQuiet() }, v / 60, v % 60, true).show()
-            }.lp(0, weight = 1f)
-            quietHours.addView(time("quietFrom", "Das", prefs.quietFrom)); quietHours.addView(time("quietTo", "às", prefs.quietTo).lp(0, weight = 1f, l = 10))
-        }
-        drawQuiet()
-        val rhythm = column()
-        fun drawRhythm() {
-            rhythm.removeAllViews(); if (!prefs.blink) return
-            rhythm.addView(slider("Duração de cada luz", 2, 20, prefs.onSec, { "$it s" }) { prefs.put("onSec", it) })
-            rhythm.addView(slider("Repetir depois de", 2, 60, prefs.gapSec, { "$it s" }) { prefs.put("gapSec", it) })
-        }
-        drawRhythm()
-        val times = listOf(5, 15, 30, 60, 0)
+                val h = Handler(Looper.getMainLooper())
+                h.postDelayed({ Hub.service?.performGlobalAction(AccessibilityService.GLOBAL_ACTION_LOCK_SCREEN) }, 1_500)
+                h.postDelayed({ sendDemo(applicationContext) }, 5_000)
+            } }).wide(16),
+            toggle("Luz com a tela apagada", "O anel acende quando chega uma notificação.", prefs.light) { prefs.put("light", it) }.wide(8)).wide())
+        body.addView(setup.wide(16))
+        body.addView(heading("Personalizar"))
+        val time = if (prefs.minutes == 0) "até desbloquear" else "por ${prefs.minutes} min"
         body.addView(card(
-            toggle("Acender com notificações", null, prefs.light) { prefs.put("light", it) },
-            choices("Animação", STYLES, prefs.style) { prefs.put("style", it); preview.style = it; preview.restart() },
-            choices("Onde acende", listOf("Câmera", "Bordas", "As duas"), prefs.place) { prefs.put("place", it); preview.place = it },
-            slider("Velocidade", 40, 250, prefs.speed, { "$it%" }) { prefs.put("speed", it); preview.speed = it / 100f },
-            slider("Espessura", 50, 300, prefs.thick, { "$it%" }) { prefs.put("thick", it); preview.thick = it / 100f },
-            choices("Ritmo", listOf("Pisca (gasta menos)", "Fica acesa"), if (prefs.blink) 0 else 1) { prefs.put("blink", it == 0); drawRhythm() },
-            rhythm.wide(),
-            choices("Apagar sozinha", listOf("5 min", "15 min", "30 min", "1 hora", "Só ao desbloquear"), times.indexOf(prefs.minutes).coerceAtLeast(0)) { prefs.put("minutes", times[it]) },
-            slider("Brilho", 5, 100, prefs.brightness, { "$it%" }) { prefs.put("brightness", it) },
-            toggle("Não acender no bolso", "Usa o sensor de proximidade. Desligue se a luz falhar.", prefs.pocket) { prefs.put("pocket", it) },
-            toggle("Horário silencioso", "Nenhuma luz nesse período.", prefs.quiet) { prefs.put("quiet", it); drawQuiet() },
-            quietHours.wide(4),
+            item(R.drawable.ic_palette, "Aparência", "${STYLES[prefs.style]} · ${PLACES[prefs.place]}") { page("look") },
+            item(R.drawable.ic_tune, "Comportamento", (if (prefs.blink) "Pisca " else "Acesa ") + time) { page("behave") },
         ).wide())
-
-        body.addView(heading("Ilha com a tela ligada"))
+        body.addView(heading("Uso inteligente"))
         body.addView(card(
-            toggle("Usar a ilha", "Toque abre, segurar amplia, deslizar para o lado apaga.", prefs.island) { prefs.put("island", it); renew() },
-            choices("Visual", THEMES, prefs.theme) { prefs.put("theme", it) },
-            choices("Formato do cartão", LAYOUTS, prefs.layout) { prefs.put("layout", it) },
-            slider("Tempo na tela", 3, 12, prefs.seconds, { "$it s" }) { prefs.put("seconds", it) },
-            toggle("Esconder o texto", "Mostra só o nome do app.", prefs.hideText) { prefs.put("hideText", it) },
-            toggle("Música", "Mostra uma pílula na câmera enquanto algo toca.", prefs.music) { prefs.put("music", it); renew() },
-            toggle("Atividades ao vivo", "Chamadas, timers, rotas e downloads.", prefs.live) { prefs.put("live", it); renew() },
-            toggle("Pílula sempre visível", "Toque nela para abrir o painel de controle.", prefs.idle) { prefs.put("idle", it); renew() },
-            choices("Estilo da pílula", PILLS, prefs.pill) { prefs.put("pill", it); renew() },
-            toggle("Fone e modo de toque", "Mostra quando um fone conecta ou o som muda.", prefs.devices) { prefs.put("devices", it) },
-            toggle("Aviso de recarga", "Mostra a bateria ao ligar o carregador.", prefs.charging) { prefs.put("charging", it) },
+            item(R.drawable.ic_dark, "Horas de silêncio", if (prefs.quiet) "%02d:%02d às %02d:%02d".format(prefs.quietFrom / 60, prefs.quietFrom % 60, prefs.quietTo / 60, prefs.quietTo % 60) else "Desligado") { page("quiet") },
+            item(R.drawable.ic_bulb, "Luz inteligente", listOfNotNull(if (prefs.pocket) "Bolso" else null, if (prefs.minBattery > 0) "Bateria acima de ${prefs.minBattery}%" else null,
+                if (prefs.remind > 0) "Lembrete a cada ${prefs.remind} min" else null).joinToString(" · ").ifEmpty { "Desligada" }) { page("smart") },
         ).wide())
-        body.addView(label("Para não ver o aviso do Android junto com a ilha, abra Configurações, Notificações, Estilo de pop-up e escolha Breve.", 13.5f, MUTED)
-            .apply { setLineSpacing(0f, 1.15f) }.lp(l = 4, t = 12, r = 4))
+    }
 
-        body.addView(heading("Ajustes"))
+    private fun settings() {
+        title("Ajustes")
+        body.addView(setup.lp(MATCH_PARENT, b = 16))
+        val ok = hasNotif() && hasAccess()
         body.addView(card(
-            link("Encaixar na câmera", "Posição e tamanho do anel") { startActivity(Intent(this, CalibrateActivity::class.java)) },
-            link("Painel de controle", "Botões e ordem") { startActivity(Intent(this, PanelActivity::class.java)) },
-            link("Apps e cores", "Escolha quem acende a luz e com que cor") { startActivity(Intent(this, AppsActivity::class.java)) },
+            item(R.drawable.ic_shield, "Permissões", if (ok) "Tudo certo" else "Falta permitir") { page("perms") },
+            item(R.drawable.ic_sound, "Aviso do Android", "Evite ver o pop-up do sistema junto com a ilha") { page("popup") },
+            item(R.drawable.ic_info, "Como usar", null) { page("help") },
         ).wide())
-        body.addView(label("O Farol não tem acesso à internet. Suas notificações não saem do celular.", 13.5f, MUTED).lp(l = 4, t = 20))
+        body.addView(label("Farol ${packageManager.getPackageInfo(packageName, 0).versionName}. Sem anúncios, sem conta e sem acesso à internet: suas notificações não saem do celular.", 13.5f, MUTED)
+            .apply { setLineSpacing(0f, 1.15f) }.lp(l = 4, t = 20, r = 4))
     }
 }

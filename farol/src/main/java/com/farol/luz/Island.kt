@@ -39,6 +39,13 @@ class Island(private val svc: AccessibilityService, private val prefs: Prefs) {
     private val queue = ArrayDeque<Notice>()
     private var root: Root? = null
     private var hole = Hole(0f, 0f, 0f, 0f)
+    private var cam = hole
+    private var opacity = 1f; private var corner = 0f; private var border = 0; private var borderW = 0f
+    private var c1 = 0; private var c2 = 0
+    /** Fundo da pílula em repouso; nulo = preta. */
+    private var pillSkin: Theme? = null
+    private var art: Skin? = null
+    private var artMoves = false
     private var target = RectF()
     private var anim: ValueAnimator? = null
     private var replying = false
@@ -136,8 +143,9 @@ class Island(private val svc: AccessibilityService, private val prefs: Prefs) {
         val track = m?.let { it.title + it.artist }
         if (track != hiddenTrack) hiddenTrack = null
         val items = ArrayList<Any>()
-        svcs.lives.values.filterTo(items) { prefs.live && it.kind != Live.CALLING && it.key !in hiddenLives }
+        svcs.lives.values.reversed().filterTo(items) { prefs.live && it.kind != Live.CALLING && it.key !in hiddenLives }
         if (m != null && m.playing && prefs.music && hiddenTrack == null) items += m
+        if (items.isEmpty()) { items.addAll(pins()); if (items.isNotEmpty() && prefs.idle) items.add(Unit) }
         val item = if (items.isEmpty()) null else items[Math.floorMod(turn, items.size)]
         val h = freshHole()
         when (item) {
@@ -158,6 +166,7 @@ class Island(private val svc: AccessibilityService, private val prefs: Prefs) {
                 go(Mode.PILL, v, pillRect(h, 44), 0)
             }
             else -> {
+                liveKey = null
                 if (!prefs.idle) { if (mode != Mode.NONE) go(Mode.NONE, null, null, 0); return }
                 if (mode == Mode.IDLE) { root?.content?.invalidate(); return }
                 val v = IdlePill(svc, h).apply { contentDescription = "Ilha do Farol. Toque para abrir os controles." }
@@ -166,18 +175,80 @@ class Island(private val svc: AccessibilityService, private val prefs: Prefs) {
         }
     }
 
-    private fun idleSide() = when (prefs.pill) { 1, 4 -> 26; 2 -> 30; else -> 14 }
+    /** Nota e contagem fixadas pela pessoa, tratadas como atividades. */
+    private fun pins(): List<LiveItem> {
+        fun pin(key: String, title: String, text: String, since: Long) =
+            LiveItem(key, if (since > 0) Live.TIMER else Live.PROGRESS, title, text, AMBER, null, null, since, true, null, null, null, null, emptyList())
+        return listOfNotNull(
+            prefs.countAt.takeIf { it > 0 }?.let { pin("pin:count", prefs.countName.ifBlank { "Contagem" }, java.text.DateFormat.getDateInstance(java.text.DateFormat.LONG).format(it), it) },
+            prefs.note.takeIf { it.isNotBlank() }?.let { pin("pin:note", it, "Nota fixada", 0) },
+        ).filter { it.key !in hiddenLives }
+    }
+    private fun liveOf(key: String): LiveItem? = Hub.service?.lives?.get(key) ?: pins().firstOrNull { it.key == key }
+
+    private fun idleSide() = maxOf(when (prefs.pill) { 1, 4 -> 26; 2 -> 30; else -> 14 },
+        maxOf(infoText(prefs.infoL).length, infoText(prefs.infoR).length).let { if (it == 0) 0 else minOf(20 + it * 7, 84) })
+
+    private fun infoText(kind: Int): String = when (kind) {
+        1 -> android.text.format.DateFormat.getTimeFormat(svc).format(System.currentTimeMillis())
+        2 -> java.text.SimpleDateFormat("d MMM", java.util.Locale.getDefault()).format(System.currentTimeMillis()).trimEnd('.')
+        3 -> "${Hub.service?.battery ?: 0}%"
+        4 -> svc.getSystemService(android.app.AlarmManager::class.java).nextAlarmClock?.let { android.text.format.DateFormat.getTimeFormat(svc).format(it.triggerTime) } ?: "–"
+        5 -> "${Hub.service?.unread?.size ?: 0}"
+        6 -> prefs.pillText
+        else -> ""
+    }
+
+    private fun perform(action: Int) {
+        when (action) {
+            1 -> openPanel()
+            2 -> openApps()
+            3 -> svc.performGlobalAction(AccessibilityService.GLOBAL_ACTION_NOTIFICATIONS)
+            4 -> Hub.service?.controls?.press("torch")
+            5 -> Hub.service?.controls?.press("shot")
+            6 -> Hub.service?.controls?.press("lock")
+            7 -> Hub.service?.controls?.press("camera")
+            8 -> svc.startActivity(Intent(svc, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+        }
+    }
+
+    /** Linha de apps favoritos. */
+    private fun openApps() {
+        val h = freshHole(); theme = newTheme()
+        val v = svc.column().apply { setPadding(svc.dp(14), headroom(h), svc.dp(14), svc.dp(16)) }
+        v.addView(appsRow() ?: svc.label("Escolha seus apps no Farol, em Ferramentas.", 14f, theme.soft).apply { gravity = Gravity.CENTER }.wide(4))
+        go(Mode.PANEL, v, cardRect(v, h), AMBER); later(8_000)
+    }
+
+    private fun appsRow(): View? {
+        val pm = svc.packageManager
+        val apps = prefs.row.mapNotNull { p -> runCatching { Triple(p, pm.getApplicationIcon(p), pm.getApplicationLabel(pm.getApplicationInfo(p, 0)).toString()) }.getOrNull() }
+        if (apps.isEmpty()) return null
+        return svc.row().apply {
+            for ((p, icon, name) in apps) addView(svc.column(svc.picture(icon, 46, 14), svc.label(name, 11.5f, theme.soft, lines = 1).lp(t = 6)).apply {
+                gravity = Gravity.CENTER_HORIZONTAL; contentDescription = "Abrir $name"
+                setOnClickListener { pm.getLaunchIntentForPackage(p)?.let { runCatching { svc.startActivity(it) } }; next() }
+            }.lp(0, weight = 1f))
+        }.wide(4)
+    }
+
+    /** Um ajuste de aparência mudou: redesenha o que estiver em repouso. */
+    fun restyle() { if (resting) { mode = if (mode == Mode.NONE) Mode.NONE else Mode.FLASH; if (mode == Mode.FLASH) root?.content?.tag = null; base() } else freshHole() }
+
+    /** Cartão de exemplo para a tela de personalização. */
+    fun sample() = show(Notice("exemplo", svc.packageName, "Ana", "Você vem jantar? A gente se encontra lá pelas 8.", 0xFF2BE36B.toInt(),
+        null, svc.packageManager.getApplicationIcon(svc.packageName), null, false, emptyList()))
 
     private fun openLive(l: LiveItem) {
         liveKey = l.key
-        val h = freshHole(); theme = Theme(prefs.theme)
+        val h = freshHole(); theme = newTheme()
         val c = LiveCard(l, h)
         go(if (l.kind == Live.CALLING) Mode.CALL else Mode.LIVE, c.view, cardRect(c.view, h), l.color)
         if (l.kind == Live.CALLING) main.removeCallbacks(hide) else later(12_000)
     }
 
     private fun openPanel() {
-        val h = freshHole(); theme = Theme(prefs.theme)
+        val h = freshHole(); theme = newTheme()
         val p = Panel(h)
         go(Mode.PANEL, p.view, cardRect(p.view, h), AMBER)
         later(15_000)
@@ -185,33 +256,46 @@ class Island(private val svc: AccessibilityService, private val prefs: Prefs) {
 
     private fun openNotice(n: Notice, open: Boolean) {
         notice = n
-        val h = freshHole(); theme = Theme(prefs.theme)
+        val h = freshHole(); theme = newTheme()
+        if (prefs.haptic && !open) root?.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY)
         val v = noticeView(n, h, open)
         go(if (open) Mode.OPEN else Mode.NOTICE, v, cardRect(v, h), n.color)
         later(if (open) 15_000 else prefs.seconds * 1000L)
     }
 
     private fun openPlayer() {
-        val h = freshHole(); theme = Theme(prefs.theme); val p = Player(h)
+        val h = freshHole(); theme = newTheme(); val p = Player(h)
         go(Mode.PLAYER, p.view, cardRect(p.view, h), music?.art?.let(::artColor) ?: AMBER)
         later(12_000)
     }
 
-    private fun freshHole() = prefs.hole().also { hole = it }
+    /** Ponto de onde a ilha nasce: a câmera, mais o deslocamento escolhido pela pessoa. */
+    private fun freshHole(): Hole {
+        cam = prefs.hole()
+        hole = cam.copy(cx = cam.cx + svc.dp(prefs.ix), cy = cam.cy + svc.dp(prefs.iy))
+        opacity = prefs.opacity / 100f; corner = svc.dp(prefs.corner).toFloat(); border = prefs.border
+        borderW = svc.dp(prefs.borderW).toFloat(); c1 = prefs.color1; c2 = prefs.color2
+        pillSkin = when (prefs.pillSkin) { 1 -> Theme(CLEAR); 2 -> newTheme(); else -> null }
+        art = SKINS.getOrNull(prefs.pillSkin)?.takeIf { prefs.pillSkin > 2 }
+        // Parada na economia de bateria ou quando a pessoa pediu.
+        artMoves = art?.moves == true && prefs.pillMove && !svc.getSystemService(android.os.PowerManager::class.java).isPowerSaveMode
+        return hole
+    }
+    private fun newTheme() = Theme(prefs.theme, prefs.color1, prefs.color2, if (prefs.theme == 9) Photo.get(svc) else null)
 
     // ---- gestos ----
 
     private fun tap() = when (mode) {
         Mode.NOTICE, Mode.OPEN -> open()
-        Mode.PILL -> liveKey?.let { Hub.service?.lives?.get(it) }?.let(::openLive) ?: openPlayer()
-        Mode.IDLE -> openPanel()
+        Mode.PILL -> liveKey?.let(::liveOf)?.let(::openLive) ?: openPlayer()
+        Mode.IDLE -> perform(prefs.gTap)
         Mode.LIVE, Mode.CALL -> { liveKey?.let { Hub.service?.lives?.get(it)?.open }?.let(::launch); if (mode == Mode.LIVE) next() else hideCall() }
         Mode.PANEL -> {}
         Mode.PLAYER -> { music?.player?.sessionActivity?.let(::launch); next() }
         else -> next()
     }
 
-    private fun hold() { when (mode) { Mode.NOTICE -> notice?.let { openNotice(it, true) }; Mode.PILL, Mode.IDLE -> tap(); else -> {} } }
+    private fun hold() { when (mode) { Mode.NOTICE -> notice?.let { openNotice(it, true) }; Mode.PILL -> tap(); Mode.IDLE -> perform(prefs.gHold); else -> {} } }
 
     private fun swipe(sideways: Boolean) {
         when (mode) {
@@ -219,10 +303,10 @@ class Island(private val svc: AccessibilityService, private val prefs: Prefs) {
             Mode.PILL -> {
                 val many = (Hub.service?.lives?.values?.count { it.kind != Live.CALLING && it.key !in hiddenLives } ?: 0) + if (music?.playing == true && hiddenTrack == null) 1 else 0
                 // Para o lado troca de atividade; para cima esconde a atual.
-                if (sideways && many > 1) turn++ else liveKey?.let { hiddenLives += it } ?: run { hiddenTrack = music?.run { title + artist } }
+                if (sideways && (many > 1 || many == 0)) turn++ else liveKey?.let { hiddenLives += it } ?: run { hiddenTrack = music?.run { title + artist } }
                 base()
             }
-            Mode.IDLE -> {}
+            Mode.IDLE -> if (sideways) { if (pins().isNotEmpty()) { turn++; base() } else perform(prefs.gSide) }
             Mode.CALL -> hideCall()
             else -> next()
         }
@@ -248,14 +332,17 @@ class Island(private val svc: AccessibilityService, private val prefs: Prefs) {
     // ---- janela e animação ----
 
     private fun cardRect(v: View, h: Hole): RectF {
-        val w = minOf(screenW - svc.dp(20), svc.dp(440))
+        val w = minOf(screenW - svc.dp(20), svc.dp(440)) * prefs.cardW / 100
         v.measure(View.MeasureSpec.makeMeasureSpec(w, View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED))
-        val top = maxOf(h.top - svc.dp(8), svc.dp(4).toFloat()); val l = (screenW - w) / 2f
+        val top = cardTop(h); val gap = svc.dp(4).toFloat()
+        val l = ((screenW - w) / 2f + svc.dp(prefs.ix)).coerceIn(gap, maxOf(gap, screenW - w - gap))
         return RectF(l, top, l + w, top + v.measuredHeight)
     }
 
+    private fun cardTop(h: Hole) = maxOf(h.top - svc.dp(8), svc.dp(4).toFloat())
+
     private fun pillRect(h: Hole, side: Int): RectF {
-        val half = h.w / 2 + svc.dp(side); val hh = maxOf(h.h / 2 + svc.dp(4), svc.dp(15).toFloat())
+        val half = h.w / 2 + svc.dp(side + prefs.pillW / 2f); val hh = maxOf(h.h / 2 + svc.dp(4), svc.dp(15).toFloat()) + svc.dp(prefs.pillH / 2f)
         return RectF(h.cx - half, h.cy - hh, h.cx + half, h.cy + hh)
     }
 
@@ -285,16 +372,23 @@ class Island(private val svc: AccessibilityService, private val prefs: Prefs) {
         mode = m; target = end
         r.swap(view, end)
         r.quiet = false
+        // O estilo escolhido vale quando um cartão nasce; as outras trocas são curtas e discretas.
+        val m = MOTIONS.getOrNull(prefs.motion)?.takeIf { card > 0 && fromCard < .5f } ?: MOTIONS[0]
+        r.fx = m.fx.takeIf { card > 0 }; r.fxAt = 0f
         val area = RectF(from).apply { union(end) }
+        // Folga para a mola passar do ponto sem ser cortada.
+        if (m.group == 3) area.inset(-svc.dp(10).toFloat(), 0f).also { area.bottom += end.height() * .25f }
         place(r, area)
         anim = ValueAnimator.ofFloat(0f, 1f).apply {
-            duration = if (view == null) 240 else 380
-            interpolator = if (view == null) PathInterpolator(.4f, 0f, .8f, .4f) else PathInterpolator(.2f, .9f, .25f, 1f)
+            duration = (if (view == null) 240L else m.ms) * 100 / prefs.animSpeed.coerceAtLeast(20)
+            interpolator = if (view == null) PathInterpolator(.4f, 0f, .8f, .4f) else android.view.animation.LinearInterpolator()
             addUpdateListener {
                 val f = it.animatedValue as Float
-                r.shown.set(mix(from.left, end.left, f), mix(from.top, end.top, f), mix(from.right, end.right, f), mix(from.bottom, end.bottom, f))
+                if (view != null) m.rect(from, end, f, r.shown)
+                else r.shown.set(mix(from.left, end.left, f), mix(from.top, end.top, f), mix(from.right, end.right, f), mix(from.bottom, end.bottom, f))
+                r.fxAt = f; val k = if (m.ms > 500) (f / .45f).coerceAtMost(1f) else f
                 r.fade = ((it.animatedFraction - .25f) / .5f).coerceIn(0f, 1f)
-                r.tint = blend(fromTint, paint, it.animatedFraction); r.card = mix(fromCard, card, it.animatedFraction)
+                r.tint = blend(fromTint, paint, k); r.card = mix(fromCard, card, k)
                 r.update()
             }
             addListener(object : android.animation.AnimatorListenerAdapter() {
@@ -302,7 +396,7 @@ class Island(private val svc: AccessibilityService, private val prefs: Prefs) {
                 override fun onAnimationCancel(a: android.animation.Animator) { cancelled = true }
                 override fun onAnimationEnd(a: android.animation.Animator) {
                     if (cancelled) return
-                    anim = null
+                    anim = null; r.fx = null
                     if (view == null) { root = null; runCatching { wm.removeViewImmediate(r) } } else { place(r, end); r.dropOld() }
                 }
             })
@@ -342,6 +436,7 @@ class Island(private val svc: AccessibilityService, private val prefs: Prefs) {
     @SuppressLint("ViewConstructor")
     private inner class Root(ctx: Context) : FrameLayout(ctx) {
         val shown = RectF(); var fade = 1f; var tint = AMBER; var card = 0f; var skin = Theme(0); var ox = 0f; var oy = 0f
+        var fx: (Brush.(Float, Int) -> Unit)? = null; var fxAt = 0f
         var content: View? = null; private var old: View? = null
         private val box = RectF(); private var oldBox = RectF()
         /** App em tela cheia: a pílula de música some para não atrapalhar vídeo ou jogo. */
@@ -393,17 +488,60 @@ class Island(private val svc: AccessibilityService, private val prefs: Prefs) {
 
         override fun dispatchDraw(c: Canvas) {
             r.set(shown); r.offset(-ox, -oy)
-            val rad = minOf(r.height() / 2, context.dp(28).toFloat())
-            fill.shader = null; fill.color = Color.BLACK; fill.alpha = 255
+            val rad = minOf(r.height() / 2, mix(r.height() / 2, corner, card))
+            // Com texto em cima, o vidro claro ganha fundo para continuar legível.
+            val words = mode == Mode.PILL || mode == Mode.FLASH || mode == Mode.IDLE && (prefs.infoL > 0 || prefs.infoR > 0)
+            val pill = pillSkin?.let { if (it.kind == CLEAR && words) shade else it }
+            fill.shader = null; fill.color = Color.BLACK
+            fill.alpha = (255 * opacity * mix(if (pill == null) 1f else pill.base, skin.base, card)).toInt()
             c.drawRoundRect(r, rad, rad, fill)
-            if (card > 0) {
-                skin.fill(fill, r, tint, card); c.drawRoundRect(r, rad, rad, fill)
-                line.strokeWidth = context.dp(skin.lineWidth).toFloat()
-                skin.line(line, r, tint, card); c.drawRoundRect(r, rad, rad, line)
+            fun coat(t: Theme, a: Float) {
+                if (a <= 0f) return
+                fill.color = Color.BLACK; fill.alpha = 255
+                t.fill(fill, r, tint, if (t.kind == 9) 1f else a * opacity)
+                if (t.kind == 9) fill.alpha = (255 * a * opacity).toInt()
+                c.drawRoundRect(r, rad, rad, fill); fill.shader = null
+                if (t.veil > 0) { fill.color = Color.BLACK; fill.alpha = (255 * t.veil * a * opacity).toInt(); c.drawRoundRect(r, rad, rad, fill) }
+            }
+            pill?.let { coat(it, 1 - card) }
+            art?.takeIf { card < 1 }?.let {
+                clip.rewind(); clip.addRoundRect(r, rad, rad, Path.Direction.CW)
+                c.save(); c.clipPath(clip)
+                c.saveLayerAlpha(r, (255 * opacity * (1 - card)).toInt())
+                it.draw(Brush(c, r, if (artMoves) android.os.SystemClock.uptimeMillis() % 3_600_000 / 1000f else 2.3f, brush))
+                c.restore(); c.restore()
+                if (artMoves) postInvalidateDelayed(if (quiet) 1_500 else 66)
+            }
+            coat(skin, card)
+            line.alpha = 255; line.shader = null
+            when (border) {
+                1 -> {}
+                0 -> {
+                    val t = if (card > .5f) skin else pill
+                    if (t != null) { line.strokeWidth = context.dp(t.lineWidth).toFloat(); t.line(line, r, tint, if (card > .5f) card else 1 - card); edge(c, rad) }
+                }
+                2 -> { line.strokeWidth = borderW; line.color = c1; edge(c, rad) }
+                else -> {
+                    line.strokeWidth = borderW
+                    spin.setRotate(android.os.SystemClock.uptimeMillis() % 4_000 * .09f, r.centerX(), r.centerY())
+                    line.shader = SweepGradient(r.centerX(), r.centerY(), intArrayOf(c1, c2, c1, c2, c1), null).apply { setLocalMatrix(spin) }
+                    edge(c, rad)
+                    postInvalidateDelayed(if (quiet) 1_500 else 50)
+                }
             }
             clip.rewind(); clip.addRoundRect(r, rad, rad, Path.Direction.CW)
-            c.save(); c.clipPath(clip); super.dispatchDraw(c); c.restore()
+            c.save(); c.clipPath(clip); super.dispatchDraw(c)
+            if (fxAt < 1f) fx?.invoke(Brush(c, r, 0f, brush), fxAt, tint)
+            c.restore()
         }
+        private val shade = Theme(2)
+        private val brush = Paint(); private val spin = Matrix(); private val inner = RectF()
+        /** Contorno por dentro, para não ser cortado pela janela. */
+        private fun edge(c: Canvas, rad: Float) {
+            val h = line.strokeWidth / 2; inner.set(r); inner.inset(h, h)
+            c.drawRoundRect(inner, rad - h, rad - h, line)
+        }
+
         override fun onInterceptTouchEvent(e: MotionEvent): Boolean {
             if (e.actionMasked == MotionEvent.ACTION_DOWN) { downX = e.rawX; downY = e.rawY; stole = false }
             // Um botão recebe o toque; se virar arrasto, a ilha assume.
@@ -421,7 +559,7 @@ class Island(private val svc: AccessibilityService, private val prefs: Prefs) {
                     if (e.actionMasked == MotionEvent.ACTION_UP && !replying) {
                         if (abs(dx) > context.dp(48) && abs(dx) > abs(dy)) { swipe(true); return true }
                         if (dy < -context.dp(20) && abs(dy) > abs(dx)) { swipe(false); return true }
-                        if (dy > context.dp(24) && abs(dy) > abs(dx)) { hold(); return true }
+                        if (dy > context.dp(24) && abs(dy) > abs(dx)) { if (mode == Mode.IDLE) perform(prefs.gDown) else hold(); return true }
                     }
                     if (!resting && mode != Mode.CALL && !replying) later(if (mode == Mode.NOTICE) prefs.seconds * 1000L else 12_000L)
                 }
@@ -435,10 +573,17 @@ class Island(private val svc: AccessibilityService, private val prefs: Prefs) {
             return super.dispatchKeyEvent(e)
         }
 
-        override fun onApplyWindowInsets(i: WindowInsets): WindowInsets {
-            if (Build.VERSION.SDK_INT >= 30) quiet = (mode == Mode.PILL || mode == Mode.IDLE) && !i.isVisible(WindowInsets.Type.statusBars())
-            return i
+        // Janela acima da barra de status não recebe as margens dela; por isso perguntamos ao sistema.
+        private val watch = object : Runnable {
+            override fun run() {
+                if (Build.VERSION.SDK_INT < 30) return
+                quiet = prefs.hideFull && (mode == Mode.PILL || mode == Mode.IDLE) &&
+                    !wm.currentWindowMetrics.windowInsets.isVisible(WindowInsets.Type.statusBars())
+                postDelayed(this, 2_000)
+            }
         }
+        override fun onAttachedToWindow() { super.onAttachedToWindow(); post(watch) }
+        override fun onDetachedFromWindow() { removeCallbacks(watch); super.onDetachedFromWindow() }
     }
 
     // ---- conteúdos ----
@@ -453,7 +598,10 @@ class Island(private val svc: AccessibilityService, private val prefs: Prefs) {
     }
 
     /** Espaço no topo do cartão para o conteúdo não ficar embaixo da câmera. */
-    private fun headroom(h: Hole) = (h.bottom - maxOf(h.top - svc.dp(8), svc.dp(4).toFloat())).toInt() + svc.dp(6)
+    private fun headroom(h: Hole): Int {
+        val top = cardTop(h)
+        return if (cam.bottom <= top) svc.dp(16) else (cam.bottom - top).toInt() + svc.dp(6)
+    }
 
     private fun noticeView(n: Notice, h: Hole, open: Boolean): View {
         val hidden = prefs.hideText; val plan = prefs.layout; val th = theme
@@ -477,11 +625,11 @@ class Island(private val svc: AccessibilityService, private val prefs: Prefs) {
             n.actions.filter { it !== reply && it.remoteInputs.isNullOrEmpty() && it.actionIntent != null }.take(if (reply != null) 1 else 2).forEach { a ->
                 add(svc.button(a.title?.toString().orEmpty(), th.chip, th.ink) { launch(a.actionIntent); next() }.apply { maxLines = 1 })
             }
-            if (buttons.childCount < 3) add(svc.button("Abrir", th.chip, th.ink) { open() })
+            if (buttons.childCount < 2) add(svc.button("Abrir", th.chip, th.ink) { open() })
             v.addView(buttons.wide(14))
-            if (reply != null && !hidden) {
+            if (reply != null && !hidden && prefs.quick) {
                 // Sugestões do próprio app, quando existem; senão, duas frases comuns.
-                val ideas = reply.remoteInputs.firstNotNullOfOrNull { it.choices }?.map { it.toString() }?.take(3) ?: listOf("Ok 👍", "Já te respondo")
+                val ideas = reply.remoteInputs.firstNotNullOfOrNull { it.choices }?.map { it.toString() }?.take(3) ?: listOf(prefs.quick1, prefs.quick2).filter { it.isNotBlank() }
                 val quick = svc.row()
                 ideas.forEachIndexed { i, t -> quick.addView(svc.button(t, th.chip, th.ink) { if (sendReply(reply, t)) next() }.apply { maxLines = 1; textSize = 13f }.lp(0, weight = 1f, l = if (i == 0) 0 else 8)) }
                 v.addView(quick.wide(8))
@@ -518,11 +666,14 @@ class Island(private val svc: AccessibilityService, private val prefs: Prefs) {
         main.postDelayed({ svc.getSystemService(InputMethodManager::class.java).showSoftInput(edit, 0) }, 200)
     }
 
+    private var sentAt = 0L
     private fun sendReply(a: android.app.Notification.Action, text: String): Boolean {
+        // Alguns teclados avisam duas vezes, e dá para tocar de novo enquanto o cartão fecha.
+        val now = android.os.SystemClock.uptimeMillis(); if (now - sentAt < 1_500) return true
         val inputs = a.remoteInputs; val i = Intent().addFlags(Intent.FLAG_RECEIVER_FOREGROUND)
         RemoteInput.addResultsToIntent(inputs, i, Bundle().apply { inputs.filter { it.allowFreeFormInput }.forEach { putCharSequence(it.resultKey, text) } })
         RemoteInput.setResultsSource(i, RemoteInput.SOURCE_FREE_FORM_INPUT)
-        return runCatching { a.actionIntent.send(svc, 0, i) }.isSuccess
+        return runCatching { a.actionIntent.send(svc, 0, i) }.isSuccess.also { if (it) sentAt = now }
     }
 
     private fun endReply() {
@@ -593,27 +744,28 @@ class Island(private val svc: AccessibilityService, private val prefs: Prefs) {
     private inner class Clock(ctx: Context) : android.widget.TextView(ctx) {
         var item: LiveItem? = null; set(v) { field = v; draw() }
         private val beat = Runnable { draw() }
-        init { textSize = 14f; includeFontPadding = false; fontFeatureSettings = "tnum"; maxLines = 1; typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL) }
+        init { textSize = 14f; includeFontPadding = false; fontFeatureSettings = "tnum"; maxLines = 1; typeface = resources.getFont(R.font.inter_bold) }
         private fun draw() {
             removeCallbacks(beat)
             val l = item ?: return; val now = System.currentTimeMillis()
             text = when {
                 l.progress != null -> "${(l.progress * 100).toInt()}%"
+                l.key == "pin:count" -> { postDelayed(beat, 30_000); remaining(l.since - now) }
                 l.since > 0 -> { postDelayed(beat, 1_000 - now % 1_000); clock(if (l.down) l.since - now else now - l.since) }
                 // Rotas trazem a distância no título, como "200 m".
-                else -> l.title.take(9)
+                else -> { if (l.title.length > 6) textSize = 11f; if (l.title.length > 9) l.title.take(8).trimEnd() + "…" else l.title }
             }
         }
         override fun onAttachedToWindow() { super.onAttachedToWindow(); draw() }
         override fun onDetachedFromWindow() { removeCallbacks(beat); super.onDetachedFromWindow() }
     }
 
-    private fun liveIcon(k: Live) = when (k) { Live.CALLING, Live.CALL -> R.drawable.ic_call; Live.TIMER -> R.drawable.ic_timer; Live.ROUTE -> R.drawable.ic_nav; Live.PROGRESS -> R.drawable.ic_down }
+    private fun liveIcon(l: LiveItem) = if (l.key.startsWith("pin:")) R.drawable.ic_pin else when (l.kind) { Live.CALLING, Live.CALL -> R.drawable.ic_call; Live.TIMER -> R.drawable.ic_timer; Live.ROUTE -> R.drawable.ic_nav; Live.PROGRESS -> R.drawable.ic_down }
 
     private inner class LivePill(l: LiveItem, h: Hole) {
         val key = l.key
         private val time = Clock(svc).apply { setTextColor(l.color) }
-        val view = pillView(h, 66, symbol(liveIcon(l.kind), 20, l.color), time).apply { tag = this@LivePill }
+        val view = pillView(h, 66, symbol(liveIcon(l), 20, l.color), time).apply { tag = this@LivePill }
         init { sync(l) }
         fun sync(l: LiveItem) { time.item = l; view.contentDescription = "${l.title}. ${l.text}" }
     }
@@ -634,7 +786,7 @@ class Island(private val svc: AccessibilityService, private val prefs: Prefs) {
         }
         val view: LinearLayout
         init {
-            val face = if (l.icon != null || l.appIcon != null) svc.picture(l.icon ?: l.appIcon, 48, 24) else symbol(liveIcon(l.kind), 48, l.color)
+            val face = if (l.icon != null || l.appIcon != null) svc.picture(l.icon ?: l.appIcon, 48, 24) else symbol(liveIcon(l), 48, l.color)
             val line = svc.row(face, svc.column(title, sub.wide(4)).lp(0, weight = 1f, l = 12, r = 10))
             fun round(icon: Int, name: String, color: Int, go: PendingIntent) = symbol(icon, 24, Color.WHITE).apply {
                 lp(svc.dp(50), svc.dp(50), l = 10); background = tappable(shape(color, svc.dp(25)), svc.dp(25)); contentDescription = name
@@ -644,6 +796,9 @@ class Island(private val svc: AccessibilityService, private val prefs: Prefs) {
             if (calling || l.kind == Live.CALL) l.decline?.let { line.addView(round(R.drawable.ic_end, if (calling) "Recusar" else "Desligar", 0xFFF0443A.toInt(), it)) }
             if (calling) l.answer?.let { line.addView(round(R.drawable.ic_call, "Atender", 0xFF24B352.toInt(), it)) }
             view = svc.column(line.wide())
+            if (l.key.startsWith("pin:")) view.addView(svc.button("Desafixar", th.chip, th.ink) {
+                if (l.key == "pin:note") prefs.put("note", "") else prefs.put("countAt", 0L); next()
+            }.wide(14))
             if (l.progress != null) view.addView(bar.lp(ViewGroup.LayoutParams.MATCH_PARENT, svc.dp(6), t = 14))
             val acts = if (calling) emptyList() else l.actions.take(3)
             if (acts.isNotEmpty()) view.addView(svc.row().apply {
@@ -662,7 +817,7 @@ class Island(private val svc: AccessibilityService, private val prefs: Prefs) {
 
     /** Pílula de repouso, nos estilos de PILLS. */
     private inner class IdlePill(ctx: Context, private val h: Hole) : View(ctx) {
-        private val p = Paint(Paint.ANTI_ALIAS_FLAG); private val r = RectF()
+        private val p = Paint(Paint.ANTI_ALIAS_FLAG); private val r = RectF(); private val font = resources.getFont(R.font.inter_bold)
         override fun onDraw(c: Canvas) {
             val s = Hub.service ?: return; val d = resources.displayMetrics.density
             val t = android.os.SystemClock.uptimeMillis() / 1000f; val cy = height / 2f; val side = (width - h.w) / 2
@@ -672,20 +827,30 @@ class Island(private val svc: AccessibilityService, private val prefs: Prefs) {
                 p.style = Paint.Style.STROKE; p.strokeWidth = w; p.color = color; p.alpha = (a * 255).toInt()
                 r.set(w / 2, w / 2, width - w / 2, height - w / 2); c.drawRoundRect(r, r.height() / 2, r.height() / 2, p); p.style = Paint.Style.FILL
             }
+            val words = infoText(prefs.infoL); val right = infoText(prefs.infoR)
+            fun write(t: String, x: Float) {
+                if (t.isEmpty()) return
+                p.color = TEXT; p.textAlign = Paint.Align.CENTER; p.textSize = 13 * d; p.typeface = font
+                p.textSize *= minOf(1f, (side - 10 * d) / p.measureText(t)); c.drawText(t, x, cy + p.textSize * .36f, p)
+            }
+            // Texto da pessoa e informações ficam dos dois lados da câmera.
+            write(words, side / 2 + 2 * d); write(right, width - side / 2 - 2 * d)
+            if (prefs.infoL == 1 || prefs.infoR == 1) postInvalidateDelayed(60_000 - System.currentTimeMillis() % 60_000)
+            // O efeito só usa o lado que ficou livre.
             when (prefs.pill) {
-                1 -> colors.forEachIndexed { i, k -> p.color = k; c.drawCircle(width - side / 2, cy + (i - (colors.size - 1) / 2f) * 8 * d, 3 * d, p) }
-                2 -> {
+                1 -> if (right.isEmpty()) colors.forEachIndexed { i, k -> p.color = k; c.drawCircle(width - side / 2, cy + (i - (colors.size - 1) / 2f) * 8 * d, 3 * d, p) }
+                2 -> if (right.isEmpty()) {
                     val k = when { s.battery <= 15 -> 0xFFFF5A4F.toInt(); s.battery <= 35 -> AMBER; else -> 0xFF4ADE80.toInt() }
                     val q = 7.5f * d; val x = width - side / 2
                     p.style = Paint.Style.STROKE; p.strokeWidth = 2.4f * d; p.strokeCap = Paint.Cap.ROUND
                     p.color = 0x33FFFFFF; c.drawCircle(x, cy, q, p)
                     p.color = k; c.drawArc(x - q, cy - q, x + q, cy + q, -90f, 3.6f * s.battery, false, p); p.style = Paint.Style.FILL
-                    p.color = TEXT; p.textSize = 11 * d; p.textAlign = Paint.Align.CENTER; c.drawText("${s.battery}", side / 2, cy + 4 * d, p)
+                    p.color = TEXT; p.textSize = 11 * d; p.textAlign = Paint.Align.CENTER; if (words.isEmpty()) c.drawText("${s.battery}", side / 2, cy + 4 * d, p)
                 }
                 3 -> { outline(main, .25f + .6f * (.5f + .5f * kotlin.math.sin(t * 1.8f)), 1.6f * d); again(66) }
                 4 -> {
                     p.color = main
-                    for (z in 0..1) for (i in 0..2) {
+                    for (z in 0..1) if ((if (z == 0) words else right).isEmpty()) for (i in 0..2) {
                         val hh = height * (.14f + .2f * abs(kotlin.math.sin(t * 1.6f + i * .9f + z)))
                         val x = (if (z == 0) side / 2 else width - side / 2) + (i - 1) * 4.5f * d
                         c.drawRoundRect(x - 1.1f * d, cy - hh, x + 1.1f * d, cy + hh, d, d, p)
@@ -725,6 +890,7 @@ class Island(private val svc: AccessibilityService, private val prefs: Prefs) {
             }
             view.addView(sun.lp(ViewGroup.LayoutParams.MATCH_PARENT, svc.dp(44), t = 18))
             view.addView(vol.lp(ViewGroup.LayoutParams.MATCH_PARENT, svc.dp(44), t = 10))
+            appsRow()?.let { view.addView(it.wide(16)) }
             music?.takeIf { it.player != null && it.title.isNotBlank() }?.let { m ->
                 view.addView(svc.row(svc.picture(m.art?.let { BitmapDrawable(svc.resources, it) }, 40, 10),
                     svc.column(svc.label(m.title, 14f, th.ink, true, 1), svc.label(m.artist, 12.5f, th.soft, lines = 1).wide(3)).lp(0, weight = 1f, l = 12),

@@ -83,3 +83,11 @@ fun fromHsv(h: Float, s: Float, v: Float): Int {
     }
     return 255 shl 24 or (ch(5f) shl 16) or (ch(3f) shl 8) or ch(1f)
 }
+
+/** Quanto falta para uma data fixada, curto o bastante para a pílula. */
+fun remaining(ms: Long): String = when {
+    ms < 0 -> "Hoje!"
+    ms >= 86_400_000 -> "${ms / 86_400_000} d"
+    ms >= 3_600_000 -> "${ms / 3_600_000} h"
+    else -> clock(ms)
+}

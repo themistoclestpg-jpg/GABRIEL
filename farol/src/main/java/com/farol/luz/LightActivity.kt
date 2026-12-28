@@ -19,8 +19,10 @@ class LightActivity : Activity() {
         prefs = Prefs(this)
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         window.attributes = window.attributes.apply { screenBrightness = prefs.brightness.coerceIn(1, 100) / 100f }
-        view = LightView(this)
-        view.contentDescription = "Luz de notificação. Toque para apagar."
+        view = LightView(this).apply { setBackgroundColor(0xFF000000.toInt()) }
+        // Sem isto, usar uma tecla clareia a tela preta com o destaque de foco do Android.
+        view.defaultFocusHighlightEnabled = false
+        view.contentDescription = "Luz de notificação. Toque para ver a tela de bloqueio."
         view.setOnClickListener { Hub.service?.dismissLight() ?: finish() }
         setContentView(view)
         if (Build.VERSION.SDK_INT >= 31) view.setOnApplyWindowInsetsListener { v, i ->

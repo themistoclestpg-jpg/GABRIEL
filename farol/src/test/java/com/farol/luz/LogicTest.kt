@@ -118,6 +118,28 @@ class LogicTest {
         assertEquals(Act.OFF, s.timeout()); assertEquals(Act.NONE, s.screenOff())
     }
 
+    @Test fun reminderRelightsOnlyWhatTimedOut() {
+        val s = off(); s.posted("a", 1); s.decide(); s.screenOn(); s.timeout(); s.screenOff()
+        assertEquals(Act.SHOW, s.remind()); s.screenOn()
+        s.dismissed(); s.screenOff()
+        assertEquals(Act.NONE, s.remind()) // a pessoa apagou: sem lembrete
+        s.posted("b", 2); s.decide(); s.screenOn(); s.timeout(); s.unlocked(); s.screenOff()
+        assertEquals(Act.NONE, s.remind())
+    }
+
+    @Test fun motionCurvesStartAtZeroAndEndAtOne() {
+        assertEquals(0f, spring(0f, 1.6f, 6f), .001f); assertEquals(1f, spring(1f, 1.6f, 6f), 0f); assertEquals(1f, spring(.999f, 1.6f, 6f), .02f)
+        assertTrue((0..100).any { spring(it / 100f, 1.6f, 6f) > 1.02f })
+        assertEquals(0f, bounce(0f), 0f); assertEquals(1f, bounce(1f), 0f)
+        for (i in 1..1000) assertTrue(kotlin.math.abs(bounce(i / 1000f) - bounce((i - 1) / 1000f)) < .01f) // sem salto
+    }
+
+    @Test fun countdownText() {
+        val day = 86_400_000L
+        assertEquals("12 d", remaining(12 * day + 5)); assertEquals("5 h", remaining(5 * 3_600_000L + 1))
+        assertEquals("0:59", remaining(59_000)); assertEquals("Hoje!", remaining(-1))
+    }
+
     @Test fun unlockClearsEverything() {
         val s = off(); s.posted("a", 1); s.decide(); s.screenOn()
         assertEquals(Act.CLOSE, s.unlocked())
