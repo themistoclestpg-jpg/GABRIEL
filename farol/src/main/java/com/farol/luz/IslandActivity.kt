@@ -15,16 +15,6 @@ class IslandActivity : Activity() {
     private val prefs by lazy { Prefs(this) }
     private lateinit var body: LinearLayout
 
-    /** Conjuntos prontos: cada um acerta vários ajustes de uma vez. */
-    private val presets: List<Pair<String, Map<String, Int>>> = listOf(
-        "Padrão" to mapOf("pillSkin" to 0, "theme" to 0, "border" to 0, "opacity" to 100, "corner" to 28),
-        "Vidro" to mapOf("pillSkin" to 1, "theme" to 2, "border" to 0, "opacity" to 85, "corner" to 32),
-        "Neon" to mapOf("pillSkin" to 0, "theme" to 4, "border" to 3, "borderW" to 2, "color1" to 0xFF2BC8FF.toInt(), "color2" to 0xFFE84DFF.toInt(), "opacity" to 100),
-        "Aurora" to mapOf("pillSkin" to 2, "theme" to 3, "border" to 1, "opacity" to 100, "corner" to 30),
-        "Pôr do sol" to mapOf("pillSkin" to 2, "theme" to 8, "color1" to 0xFF8C2F6B.toInt(), "color2" to 0xFFE0703A.toInt(), "border" to 1, "opacity" to 100, "corner" to 30),
-        "Papel" to mapOf("pillSkin" to 0, "theme" to 5, "border" to 1, "opacity" to 100, "corner" to 18),
-    )
-
     override fun onCreate(b: Bundle?) {
         super.onCreate(b)
         tab = intent.getIntExtra("tab", 0)
@@ -96,14 +86,16 @@ class IslandActivity : Activity() {
     }
 
     private fun cards() {
-        page.addView(label("Estilos de cartão", 16f).lp(l = 4, t = 8, b = 4))
-        grid(THEMES.indices.toList(), { THEMES[it] }, prefs.theme, true) { if (it == 9 && Photo.get(this) == null) choosePhoto() else { set("theme", it); draw() } }
+        page.addView(card(item(R.drawable.ic_layers, "Modelos prontos", "Fundo, formato e abertura com um toque") { startActivity(Intent(this, ModelsActivity::class.java)) }).wide(10))
         page.addView(card(
+            choices("Silhueta", SHAPES, prefs.shape) { set("shape", it) },
             choices("Formato", LAYOUTS, prefs.layout) { set("layout", it) },
             slider("Largura", 60, 100, prefs.cardW, { "$it%" }) { set("cardW", it) },
             slider("Cantos", 0, 44, prefs.corner, { "$it" }) { set("corner", it) },
             link("Foto no fundo", if (Photo.get(this) == null) "Escolher uma imagem do celular" else "Trocar a imagem") { choosePhoto() },
-        ).wide(18))
+        ).wide(12))
+        page.addView(label("Fundo do cartão", 16f).lp(l = 4, t = 18, b = 4))
+        grid(THEMES.indices.toList(), { THEMES[it] }, prefs.theme, true) { if (it == 9 && Photo.get(this) == null) choosePhoto() else { set("theme", it); draw() } }
     }
 
     private var kind = 0
@@ -135,11 +127,6 @@ class IslandActivity : Activity() {
     }
 
     private fun adjust() {
-        val now = presets.indexOfFirst { p -> p.second.all { (k, v) -> prefs.sp.getInt(k, DEFAULTS[k] ?: 0) == v } }
-        page.addView(card(choices("Conjuntos prontos", presets.map { it.first }, now) { i ->
-            prefs.sp.edit().apply { presets[i].second.forEach { (k, v) -> putInt(k, v) } }.apply()
-            Hub.service?.island?.restyle(); draw()
-        }).wide())
         fun signed(v: Int) = if (v > 0) "+$v" else "$v"
         page.addView(heading("Posição e tamanho"))
         page.addView(card(
@@ -160,6 +147,8 @@ class IslandActivity : Activity() {
         page.addView(button("Restaurar tudo", PANEL2, TEXT) { KEYS.forEach { prefs.sp.edit().remove(it).apply() }; Hub.service?.island?.restyle(); draw() }.wide(18))
     }
 
+    override fun onRestart() { super.onRestart(); draw() }
+
     private fun toast(s: String) = Toast.makeText(this, s, Toast.LENGTH_LONG).show()
 
     private fun choosePhoto() {
@@ -175,7 +164,6 @@ class IslandActivity : Activity() {
     }
 
     private companion object {
-        val DEFAULTS = mapOf("opacity" to 100, "corner" to 28, "borderW" to 2)
-        val KEYS = listOf("ix", "iy", "pillW", "pillH", "cardW", "corner", "opacity", "pillSkin", "pillMove", "motion", "animSpeed", "theme", "border", "borderW", "color1", "color2", "pill", "layout")
+        val KEYS = listOf("ix", "iy", "pillW", "pillH", "cardW", "corner", "opacity", "pillSkin", "pillMove", "motion", "animSpeed", "theme", "border", "borderW", "color1", "color2", "pill", "layout", "shape")
     }
 }

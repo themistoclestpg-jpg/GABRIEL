@@ -2,9 +2,8 @@ package com.farol.luz
 
 import android.graphics.*
 
-val THEMES = listOf("Cor do app", "Preto", "Vidro", "Aurora", "Neon", "Papel", "Holograma", "Aquarela", "Minhas cores", "Minha foto")
+val THEMES = listOf("Cor do app", "Preto", "Vidro", "Aurora", "Neon", "Papel", "Holograma", "Aquarela", "Minhas cores", "Minha foto") + SKINS.drop(3).map { it.name }
 val BORDERS = listOf("Automático", "Sem", "Minha cor", "Cores girando")
-val LAYOUTS = listOf("Clássico", "Central", "Compacto", "Balão")
 val PILLS = listOf("Lisa", "Não lidas", "Bateria", "Respira", "Onda", "Contorno")
 
 /** Vidro claro, usado só na pílula: quase não há texto sobre ele. */
@@ -12,6 +11,8 @@ const val CLEAR = 100
 
 /** Fundo, contorno e cores de texto dos cartões da ilha. */
 class Theme(val kind: Int, private val c1: Int = 0, private val c2: Int = 0, private val photo: Bitmap? = null) {
+    /** Do 10 em diante, o cartão usa os mesmos desenhos da pílula. */
+    val art: Skin? = if (kind in 10 until CLEAR) SKINS.getOrNull(kind - 7) else null
     private val light get() = kind == 5 || kind == 7 || kind == 8 && Color.luminance(c1) + Color.luminance(c2) > .9f
     /** Quanto preto fica por baixo do fundo; o vidro deixa ver o que está atrás. */
     val base get() = when (kind) { 2 -> .35f; CLEAR -> .12f; else -> 1f }
@@ -46,7 +47,7 @@ class Theme(val kind: Int, private val c1: Int = 0, private val c2: Int = 0, pri
     }
 
     /** Escurece a foto para o texto continuar legível. */
-    val veil get() = if (kind == 9 && photo != null) .42f else 0f
+    val veil get() = if (kind == 9 && photo != null) .42f else if (art != null) .34f else 0f
 
     fun line(p: Paint, r: RectF, tint: Int, a: Float) {
         fun c(rgb: Int, al: Float) = Color.argb((255 * al * a).toInt(), rgb shr 16 and 255, rgb shr 8 and 255, rgb and 255)
@@ -54,7 +55,7 @@ class Theme(val kind: Int, private val c1: Int = 0, private val c2: Int = 0, pri
             1 -> c(0xFFFFFF, .08f) to c(0xFFFFFF, .14f)
             2, CLEAR -> c(0xFFFFFF, .6f) to c(0xFFFFFF, .3f)
             4 -> c(tint, 1f) to c(tint, 1f)
-            8, 9 -> c(0xFFFFFF, .25f) to c(0xFFFFFF, .4f)
+            8, 9, in 10 until CLEAR -> c(0xFFFFFF, .25f) to c(0xFFFFFF, .4f)
             5 -> c(0, .1f) to c(0, .18f)
             7 -> c(0xFFFFFF, .9f) to c(tint, .5f)
             else -> c(tint, .2f) to c(tint, .85f)

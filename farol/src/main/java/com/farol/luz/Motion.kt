@@ -76,7 +76,7 @@ val MOTIONS: List<Motion> = listOf(
     }),
 )
 
-private fun blendDark(c: Int) = Color.rgb((Color.red(c) * .72f).toInt(), (Color.green(c) * .72f).toInt(), (Color.blue(c) * .72f).toInt())
+fun blendDark(c: Int) = Color.rgb((Color.red(c) * .72f).toInt(), (Color.green(c) * .72f).toInt(), (Color.blue(c) * .72f).toInt())
 
 /** Descanso entre repetições; com as saídas escalonadas, só uma ou duas se mexem por vez. */
 private const val REST = 4_400L

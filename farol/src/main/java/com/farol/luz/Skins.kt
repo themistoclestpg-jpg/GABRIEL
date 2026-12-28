@@ -15,6 +15,8 @@ val GROUPS = listOf("Tudo", "Favoritos", "Minimalista", "Natureza", "Brilho", "E
 
 class Brush(val c: Canvas, val r: RectF, val t: Float, val p: Paint) {
     val w = r.width(); val h = r.height()
+    /** Em cartões altos, os detalhes miúdos mantêm o tamanho que têm na pílula. */
+    private val fine = minOf(1f, 40 * android.content.res.Resources.getSystem().displayMetrics.density / h)
     init { p.reset(); p.isAntiAlias = true }
     /** Número fixo entre 0 e 1 para cada índice, para os desenhos não tremerem. */
     fun rnd(i: Int, k: Int = 0): Float { val x = sin(i * 12.9898f + k * 78.233f) * 43758.547f; return x - kotlin.math.floor(x) }
@@ -45,7 +47,7 @@ class Brush(val c: Canvas, val r: RectF, val t: Float, val p: Paint) {
         path.rewind(); for (i in q.indices step 2) { val x = r.left + q[i] * w; val y = r.top + q[i + 1] * h; if (i == 0) path.moveTo(x, y) else path.lineTo(x, y) }
         path.close(); c.drawPath(path, p)
     }
-    fun stars(n: Int) { for (i in 0 until n) { ink(0xFFFFFF, .25f + .7f * wave(1f + rnd(i, 3) * 2, i * 1.7f)); dot(rnd(i), rnd(i, 1), .02f + .025f * rnd(i, 2)) } }
+    fun stars(n: Int) { for (i in 0 until n) { ink(0xFFFFFF, .25f + .7f * wave(1f + rnd(i, 3) * 2, i * 1.7f)); dot(rnd(i), rnd(i, 1), (.02f + .025f * rnd(i, 2)) * fine) } }
     private companion object { val path = Path() }
 }
 
@@ -97,11 +99,16 @@ val SKINS: List<Skin> = listOf(
         for (i in 0..4) { val y = .14f + .18f * i; val x = .2f + .6f * rnd(i); val y2 = y + if (i % 2 == 0) .12f else -.1f; pen(0x2BD49A, .4f, .025f); seg(0f, y, x, y); seg(x, y, x + .05f, y2); seg(x + .05f, y2, 1f, y2); val k = (t * (.25f + .1f * i) + rnd(i, 2)) % 1f; glow(0x8CFFD9, 1f, k, if (k < x) y else if (k < x + .05f) y + (y2 - y) * (k - x) / .05f else y2, .12f) }
     },
     Skin("Pixels", 6) { down(0x191C2B, 0x191C2B); for (x in 0..17) for (y in 0..4) { ink(if ((x + y) % 3 == 0) 0x6BE4FF else 0x7B6BFF, (.15f + .75f * wave(2.2f, x * .5f + y * .8f)) * .8f); c.drawRect(r.left + (x + .1f) / 18 * w, r.top + (y + .1f) / 5 * h, r.left + (x + .9f) / 18 * w, r.top + (y + .9f) / 5 * h, p) } },
+    Skin("Veludo", 2) { down(0x5A1626, 0x2A0A14); glow(0xC23A54, .5f, .5f + .35f * sin(t * .3f), .1f, 1.1f); glow(0x7A1E38, .6f, .3f, 1f, .9f) },
+    Skin("Mármore", 2, false) { down(0x3A3F4A, 0x23262E); for (i in 0..5) { pen(0xD9DEE8, .10f + .12f * rnd(i), .012f + .03f * rnd(i, 1)); curve(.1f + .17f * i, .12f + .08f * rnd(i, 2), .5f + rnd(i, 3), i * 1.7f) } },
+    Skin("Topografia", 2) { down(0x173A36, 0x0C211F); for (i in 0..6) { val q = .18f + i * .2f; pen(0x8FE0C2, .34f - i * .03f, .012f); c.drawOval(r.left + .3f * w - q * h * 1.5f, r.top + (.45f + .03f * sin(t * .4f + i)) * h - q * h, r.left + .3f * w + q * h * 1.7f, r.top + .45f * h + q * h, p) } },
+    Skin("Origami", 6, false) { down(0x3E4C9A, 0x3E4C9A); ink(0x5566C2); poly(0f, 0f, .3f, 0f, .12f, 1f, 0f, 1f); ink(0x2F3A7D); poly(.3f, 0f, .55f, 1f, .12f, 1f); ink(0x6E7FE0); poly(.3f, 0f, .72f, 0f, .55f, 1f); ink(0x46549F); poly(.72f, 0f, 1f, .6f, 1f, 1f, .55f, 1f); ink(0x8794EE); poly(.72f, 0f, 1f, 0f, 1f, .6f) },
     Skin("Melancia", 6, false) { down(0xF0485C, 0xD93450); ink(0xE9F7D2); curve(.8f, .02f, 1f, 0f); ink(0x2E8B4A); curve(.88f, .02f, 1f, 0f); ink(0x2A1015); for (i in 0..9) dot(.06f + i * .098f, if (i % 2 == 0) .3f else .56f, .045f) },
 )
 
-fun paintTheme(c: Canvas, r: RectF, p: Paint, k: Theme?, tint: Int = AMBER) {
+fun paintTheme(c: Canvas, r: RectF, p: Paint, k: Theme?, tint: Int = AMBER, t: Float = 2.3f) {
     p.shader = null; p.color = Color.BLACK; p.alpha = (255 * (k?.base ?: 1f)).toInt(); c.drawRect(r, p); if (k == null) return
+    k.art?.let { it.draw(Brush(c, r, t, p)); p.reset(); p.color = Color.BLACK; p.alpha = (255 * k.veil).toInt(); c.drawRect(r, p); return }
     p.color = Color.BLACK; p.alpha = 255; k.fill(p, r, tint, if (k.kind == 2) .6f else 1f); c.drawRect(r, p); p.shader = null
     if (k.veil > 0) { p.color = Color.BLACK; p.alpha = (255 * k.veil).toInt(); c.drawRect(r, p) }
 }
@@ -119,7 +126,7 @@ class SkinView(ctx: Context, private val index: Int, private val card: Boolean, 
         val w = width * (if (card) .8f else .62f); val h = if (card) height * .6f else w * .4f
         r.set((width - w) / 2, (height - h) / 2, (width + w) / 2, (height + h) / 2); val q = if (card) 11 * d else h / 2
         c.save(); clip.rewind(); clip.addRoundRect(r, q, q, Path.Direction.CW); c.clipPath(clip)
-        if (card) paintTheme(c, r, p, theme) else paintPill(c, r, p, index, theme, if (live) android.os.SystemClock.uptimeMillis() % 3_600_000 / 1000f else 2.3f)
+        if (card) paintTheme(c, r, p, theme, t = if (live) android.os.SystemClock.uptimeMillis() % 3_600_000 / 1000f else 2.3f) else paintPill(c, r, p, index, theme, if (live) android.os.SystemClock.uptimeMillis() % 3_600_000 / 1000f else 2.3f)
         c.restore(); p.reset(); p.isAntiAlias = true
         if (card) {
             p.color = theme.ink; c.drawCircle(r.left + 14 * d, r.centerY(), 6 * d, p)
@@ -127,6 +134,6 @@ class SkinView(ctx: Context, private val index: Int, private val card: Boolean, 
             c.drawRoundRect(r.left + 25 * d, r.centerY() + 2 * d, r.right - 10 * d, r.centerY() + 5 * d, d, d, p)
         } else { p.color = Color.BLACK; c.drawCircle(r.centerX(), r.centerY(), 3 * d, p) }
         p.style = Paint.Style.STROKE; p.strokeWidth = d; p.color = 0x40FFFFFF; c.drawRoundRect(r, q, q, p)
-        if (live && !card && SKINS[index].moves) postInvalidateDelayed(50)
+        if (live && (if (card) theme.art?.moves == true else SKINS[index].moves)) postInvalidateDelayed(50)
     }
 }

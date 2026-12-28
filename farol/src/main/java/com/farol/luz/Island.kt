@@ -40,12 +40,16 @@ class Island(private val svc: AccessibilityService, private val prefs: Prefs) {
     private var root: Root? = null
     private var hole = Hole(0f, 0f, 0f, 0f)
     private var cam = hole
+    /** Pílula preta que fica em volta da câmera nas silhuetas que não a cobrem. */
+    private val cap = RectF()
+    private var shape = 0
     private var opacity = 1f; private var corner = 0f; private var border = 0; private var borderW = 0f
     private var c1 = 0; private var c2 = 0
     /** Fundo da pílula em repouso; nulo = preta. */
     private var pillSkin: Theme? = null
     private var art: Skin? = null
     private var artMoves = false
+    private var artCanMove = false
     private var target = RectF()
     private var anim: ValueAnimator? = null
     private var replying = false
@@ -273,12 +277,15 @@ class Island(private val svc: AccessibilityService, private val prefs: Prefs) {
     private fun freshHole(): Hole {
         cam = prefs.hole()
         hole = cam.copy(cx = cam.cx + svc.dp(prefs.ix), cy = cam.cy + svc.dp(prefs.iy))
+        shape = prefs.shape
+        cap.set(hole.cx - hole.w / 2 - svc.dp(16), hole.cy - maxOf(hole.h / 2 + svc.dp(3), svc.dp(12).toFloat()), hole.cx + hole.w / 2 + svc.dp(16), hole.cy + maxOf(hole.h / 2 + svc.dp(3), svc.dp(12).toFloat()))
         opacity = prefs.opacity / 100f; corner = svc.dp(prefs.corner).toFloat(); border = prefs.border
         borderW = svc.dp(prefs.borderW).toFloat(); c1 = prefs.color1; c2 = prefs.color2
         pillSkin = when (prefs.pillSkin) { 1 -> Theme(CLEAR); 2 -> newTheme(); else -> null }
         art = SKINS.getOrNull(prefs.pillSkin)?.takeIf { prefs.pillSkin > 2 }
         // Parada na economia de bateria ou quando a pessoa pediu.
-        artMoves = art?.moves == true && prefs.pillMove && !svc.getSystemService(android.os.PowerManager::class.java).isPowerSaveMode
+        artCanMove = prefs.pillMove && !svc.getSystemService(android.os.PowerManager::class.java).isPowerSaveMode
+        artMoves = art?.moves == true && artCanMove
         return hole
     }
     private fun newTheme() = Theme(prefs.theme, prefs.color1, prefs.color2, if (prefs.theme == 9) Photo.get(svc) else null)
@@ -339,7 +346,11 @@ class Island(private val svc: AccessibilityService, private val prefs: Prefs) {
         return RectF(l, top, l + w, top + v.measuredHeight)
     }
 
-    private fun cardTop(h: Hole) = maxOf(h.top - svc.dp(8), svc.dp(4).toFloat())
+    private fun cardTop(h: Hole) = when (shape) {
+        1 -> h.cy
+        2 -> cap.bottom + svc.dp(5)
+        else -> maxOf(h.top - svc.dp(8), svc.dp(4).toFloat())
+    }
 
     private fun pillRect(h: Hole, side: Int): RectF {
         val half = h.w / 2 + svc.dp(side + prefs.pillW / 2f); val hh = maxOf(h.h / 2 + svc.dp(4), svc.dp(15).toFloat()) + svc.dp(prefs.pillH / 2f)
@@ -406,6 +417,7 @@ class Island(private val svc: AccessibilityService, private val prefs: Prefs) {
 
     private fun place(r: Root, area: RectF) {
         val pad = svc.dp(3)
+        if (shape > 0 && (mode.ordinal >= Mode.NOTICE.ordinal && mode != Mode.FLASH || r.card > 0)) area.union(cap.left, cap.top - svc.dp(5)).also { area.union(cap.right, cap.bottom) }
         val p = (r.layoutParams as? WindowManager.LayoutParams) ?: params()
         p.x = (area.left - pad).toInt(); p.y = maxOf(0, (area.top - pad).toInt())
         p.width = (area.right + pad).toInt() - p.x; p.height = (area.bottom + pad).toInt() - p.y
@@ -494,14 +506,26 @@ class Island(private val svc: AccessibilityService, private val prefs: Prefs) {
             val pill = pillSkin?.let { if (it.kind == CLEAR && words) shade else it }
             fill.shader = null; fill.color = Color.BLACK
             fill.alpha = (255 * opacity * mix(if (pill == null) 1f else pill.base, skin.base, card)).toInt()
-            c.drawRoundRect(r, rad, rad, fill)
+            hat.set(cap); hat.offset(-ox, -oy)
+            shell(body, aux, r, rad, shape, hat, card, resources.displayMetrics.density)
+            c.drawPath(body, fill)
             fun coat(t: Theme, a: Float) {
                 if (a <= 0f) return
+                t.art?.let {
+                    val moves = it.moves && artCanMove
+                    c.save(); c.clipPath(body); val full = RectF(r).apply { if (shape == 2) top = minOf(top, hat.top - context.dp(4)) }
+                    c.saveLayerAlpha(full, (255 * a * opacity).toInt())
+                    it.draw(Brush(c, full, if (moves) android.os.SystemClock.uptimeMillis() % 3_600_000 / 1000f else 2.3f, brush))
+                    brush.reset(); brush.color = Color.BLACK; brush.alpha = (255 * t.veil).toInt(); c.drawRect(full, brush)
+                    c.restore(); c.restore()
+                    if (moves) postInvalidateDelayed(50)
+                    return
+                }
                 fill.color = Color.BLACK; fill.alpha = 255
                 t.fill(fill, r, tint, if (t.kind == 9) 1f else a * opacity)
                 if (t.kind == 9) fill.alpha = (255 * a * opacity).toInt()
-                c.drawRoundRect(r, rad, rad, fill); fill.shader = null
-                if (t.veil > 0) { fill.color = Color.BLACK; fill.alpha = (255 * t.veil * a * opacity).toInt(); c.drawRoundRect(r, rad, rad, fill) }
+                c.drawPath(body, fill); fill.shader = null
+                if (t.veil > 0) { fill.color = Color.BLACK; fill.alpha = (255 * t.veil * a * opacity).toInt(); c.drawPath(body, fill) }
             }
             pill?.let { coat(it, 1 - card) }
             art?.takeIf { card < 1 }?.let {
@@ -529,15 +553,16 @@ class Island(private val svc: AccessibilityService, private val prefs: Prefs) {
                     postInvalidateDelayed(if (quiet) 1_500 else 50)
                 }
             }
-            clip.rewind(); clip.addRoundRect(r, rad, rad, Path.Direction.CW)
-            c.save(); c.clipPath(clip); super.dispatchDraw(c)
+            if (shape > 0 && card > 0) { fill.shader = null; fill.color = Color.BLACK; fill.alpha = (255 * card).toInt(); c.drawRoundRect(hat, hat.height() / 2, hat.height() / 2, fill) }
+            c.save(); c.clipPath(body); super.dispatchDraw(c)
             if (fxAt < 1f) fx?.invoke(Brush(c, r, 0f, brush), fxAt, tint)
             c.restore()
         }
-        private val shade = Theme(2)
+        private val shade = Theme(2); private val hat = RectF(); private val body = Path(); private val aux = Path()
         private val brush = Paint(); private val spin = Matrix(); private val inner = RectF()
         /** Contorno por dentro, para não ser cortado pela janela. */
         private fun edge(c: Canvas, rad: Float) {
+            if (shape > 0 && card > 0) { c.drawPath(body, line); return }
             val h = line.strokeWidth / 2; inner.set(r); inner.inset(h, h)
             c.drawRoundRect(inner, rad - h, rad - h, line)
         }
@@ -600,23 +625,18 @@ class Island(private val svc: AccessibilityService, private val prefs: Prefs) {
     /** Espaço no topo do cartão para o conteúdo não ficar embaixo da câmera. */
     private fun headroom(h: Hole): Int {
         val top = cardTop(h)
+        if (shape == 1) return (cap.bottom - top).toInt() + svc.dp(11)
+        if (shape == 2) return svc.dp(14)
         return if (cam.bottom <= top) svc.dp(16) else (cam.bottom - top).toInt() + svc.dp(6)
     }
 
     private fun noticeView(n: Notice, h: Hole, open: Boolean): View {
         val hidden = prefs.hideText; val plan = prefs.layout; val th = theme
         val title = if (hidden) appName(n) else n.title; val text = if (hidden) "Nova notificação" else n.text
-        val icon = svc.picture(n.icon ?: n.appIcon, if (plan == 2) 26 else 44, if (plan == 2) 13 else 22)
-        val name = svc.label(title, 15.5f, th.ink, true, 1); val body = svc.label(text, 14f, th.soft, lines = if (open) 8 else if (plan == 2) 1 else 2).apply { setLineSpacing(0f, 1.12f) }
-        val badge = if (n.icon != null && plan != 2) svc.picture(n.appIcon, 22, 6) else null
-        val v = when (plan) {
-            1 -> svc.column(icon.lp(svc.dp(44), svc.dp(44)), name.lp(t = 10), body.apply { gravity = Gravity.CENTER }.lp(t = 5)).apply { gravity = Gravity.CENTER_HORIZONTAL }
-            2 -> svc.column(svc.row(icon, name.apply { maxWidth = screenW / 3 }.lp(l = 10), body.lp(0, weight = 1f, l = 8)).wide())
-            3 -> svc.column(svc.row(icon, svc.column(name, body.wide(4)).apply {
-                background = shape(th.chip, svc.dp(18)); setPadding(svc.dp(14), svc.dp(11), svc.dp(14), svc.dp(12)) }.lp(0, weight = 1f, l = 10)).apply { gravity = Gravity.BOTTOM }.wide())
-            else -> svc.column(svc.row(icon, svc.column(name, body.wide(4)).lp(0, weight = 1f, l = 12, r = 10)).apply { badge?.let { addView(it) } }.wide())
-        }
-        v.setPadding(svc.dp(16), headroom(h), svc.dp(16), svc.dp(if (plan == 2) 12 else 16))
+        val v = svc.noticeBody(plan, title, text, appName(n), n.color, if (hidden) null else n.icon, n.appIcon, th, open, cam.w.toInt() + svc.dp(24), maxOf(svc.dp(22), cam.h.toInt() + svc.dp(8)))
+        // No cabeçalho, a primeira linha divide a altura com a câmera.
+        val top = if (plan == 4 && shape == 0 && cam.bottom > cardTop(h)) maxOf(svc.dp(6), (cam.cy - cardTop(h)).toInt() - maxOf(svc.dp(22), cam.h.toInt() + svc.dp(8)) / 2) else headroom(h) + if (plan == 1 && shape == 0) svc.dp(5) else 0
+        v.setPadding(svc.dp(16), top, svc.dp(16), svc.dp(if (plan == 2) 12 else 16))
         if (open) {
             val buttons = svc.row()
             fun add(b: View) = buttons.addView(b.lp(0, weight = 1f, l = if (buttons.childCount == 0) 0 else 8))

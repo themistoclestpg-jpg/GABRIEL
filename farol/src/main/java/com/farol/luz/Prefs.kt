@@ -32,6 +32,8 @@ class Prefs(private val ctx: Context) {
 
     val theme get() = sp.getInt("theme", 0)
     val layout get() = sp.getInt("layout", 0)
+    /** Silhueta do cartão; índice de SHAPES. */
+    val shape get() = sp.getInt("shape", 0)
     // Personalização da ilha; medidas em dp.
     val ix get() = sp.getInt("ix", 0)
     val iy get() = sp.getInt("iy", 0)

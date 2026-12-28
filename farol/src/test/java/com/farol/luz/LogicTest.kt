@@ -134,6 +134,11 @@ class LogicTest {
         for (i in 1..1000) assertTrue(kotlin.math.abs(bounce(i / 1000f) - bounce((i - 1) / 1000f)) < .01f) // sem salto
     }
 
+    @Test fun everyModelPointsToThingsThatExist() {
+        for (m in MODELS) { assertTrue(m.name, m.theme >= 0 && m.motion >= 0 && m.layout in LAYOUTS.indices && m.shape in SHAPES.indices && m.group in 1 until MODEL_GROUPS.size) }
+        assertEquals(MODELS.size, MODELS.map { it.name }.toSet().size); assertEquals(THEMES.size, THEMES.toSet().size)
+    }
+
     @Test fun countdownText() {
         val day = 86_400_000L
         assertEquals("12 d", remaining(12 * day + 5)); assertEquals("5 h", remaining(5 * 3_600_000L + 1))

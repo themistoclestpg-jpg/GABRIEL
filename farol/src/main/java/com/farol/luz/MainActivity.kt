@@ -114,11 +114,15 @@ class MainActivity : Activity() {
         title("Farol")
         body.addView(setup.lp(MATCH_PARENT, b = 16))
         body.addView(card(
-            Hero(this, prefs).apply { background = shape(0xFF14182C.toInt(), dp(22)); clipToOutline = true }.lp(MATCH_PARENT, dp(236), t = 8),
+            FrameLayout(this).apply { background = shape(0xFF14182C.toInt(), dp(22)); clipToOutline = true; contentDescription = "Prévia da ilha"; addView(ModelView(this@MainActivity, 0, true).apply { showCurrent(prefs) }) }.lp(MATCH_PARENT, dp(214), t = 8),
             row(label("Veja na sua ilha de verdade", 14f, MUTED).lp(0, weight = 1f, r = 12), button("Testar a ilha", AMBER, INK) { ready { sendDemo(applicationContext) } }).wide(16),
             toggle("Ilha de notificações", "No topo da tela, ao redor da câmera", prefs.island) { prefs.put("island", it); renew() }.wide(8)).wide())
-        val all = label("Ver tudo", 15f, AMBER, true).apply { gravity = Gravity.CENTER; minHeight = dp(48); setPadding(dp(8), 0, dp(4), 0); setOnClickListener { startActivity(Intent(this@MainActivity, IslandActivity::class.java)) } }
-        body.addView(row(label("Visuais rápidos", 21f, bold = true).lp(0, weight = 1f, l = 4), all).lp(MATCH_PARENT, t = 20, b = 4))
+        fun section(name: String, to: Class<*>) = body.addView(row(label(name, 21f, bold = true).lp(0, weight = 1f, l = 4), label("Ver tudo", 15f, AMBER, true).apply {
+            gravity = Gravity.CENTER; minHeight = dp(48); setPadding(dp(8), 0, dp(4), 0); contentDescription = "Ver tudo em $name"; setOnClickListener { startActivity(Intent(this@MainActivity, to)) }
+        }).lp(MATCH_PARENT, t = 20, b = 4))
+        section("Modelos de notificação", ModelsActivity::class.java)
+        body.addView(showcase(prefs) { build() }.wide())
+        section("Estilos de pílula", IslandActivity::class.java)
         val line = row()
         for (i in (listOf(prefs.pillSkin) + listOf(1, 0, 6, 15, 20, 5, 14, 11, 18)).distinct().take(8)) {
             val on = i == prefs.pillSkin
