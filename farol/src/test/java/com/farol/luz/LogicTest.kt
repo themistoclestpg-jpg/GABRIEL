@@ -134,6 +134,15 @@ class LogicTest {
         for (i in 1..1000) assertTrue(kotlin.math.abs(bounce(i / 1000f) - bounce((i - 1) / 1000f)) < .01f) // sem salto
     }
 
+    @Test fun everyMotionHasAGroupAndKeepsItsPlace() {
+        for (m in MOTIONS) assertTrue(m.name, m.group in 2 until MOTION_GROUPS.size && m.ms in 300..1600)
+        assertEquals(MOTIONS.size, MOTIONS.map { it.name }.toSet().size)
+        // A escolha é guardada pela posição: as antigas não podem mudar de lugar.
+        assertEquals("Mosaico", MOTIONS[13].name); assertEquals(3, MOTIONS.indexOfFirst { it.name == "Gota" })
+        assertEquals(0f, breath(0f), 0f); assertEquals(1f, breath(1f), .001f)
+        for (i in 1..1000) assertTrue(kotlin.math.abs(breath(i / 1000f) - breath((i - 1) / 1000f)) < .01f)
+    }
+
     @Test fun animationPartsStayInsideTheirWindow() {
         assertEquals(0f, ease(.2f, .4f, .7f), 0f); assertEquals(1f, ease(.9f, .4f, .7f), 0f)
         assertTrue(ease(.5f, .4f, .7f) in .01f..(.99f)); assertTrue(ease(.6f, .4f, .7f) > ease(.5f, .4f, .7f))

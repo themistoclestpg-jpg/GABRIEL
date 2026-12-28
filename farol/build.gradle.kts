@@ -18,8 +18,8 @@ android {
         applicationId = "com.farol.luz"
         minSdk = 28
         targetSdk = 35
-        versionCode = 6
-        versionName = "1.4.1"
+        versionCode = 7
+        versionName = "1.5"
     }
     signingConfigs {
         if (ks.containsKey("storeFile")) create("release") {
